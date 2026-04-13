@@ -1,4 +1,4 @@
-import { ref } from "vue"
+import { ref } from "../lib/reactivity"
 
 /** Annotation ID currently being edited, or null if none. */
 const editingAnnotationId = ref<string | null>(null)

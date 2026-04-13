@@ -1,4 +1,4 @@
-import { ref, watch } from "vue"
+import { ref, watch } from "../lib/reactivity"
 
 const STORAGE_KEY = "clipjot-copy-save-count"
 

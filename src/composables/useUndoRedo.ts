@@ -1,5 +1,5 @@
-import { shallowRef, ref, computed } from "vue"
-import type { ComputedRef, Ref, ShallowRef } from "vue"
+import { shallowRef, ref, computed } from "../lib/reactivity"
+import type { ComputedRef, Ref, ShallowRef } from "../lib/reactivity"
 import type { Command } from "../types/commands"
 
 export interface UndoRedoInstance {

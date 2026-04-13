@@ -1,7 +1,7 @@
 import { describe, test, expect } from "bun:test"
 import { existsSync, readFileSync } from "fs"
 import { resolve } from "path"
-import { ref } from "vue"
+import { ref } from "../src/lib/reactivity"
 import type { CropBounds } from "../src/types/crop"
 import { createCropCommand } from "../src/commands/CropCommand"
 import { createCropState } from "../src/composables/useCrop"

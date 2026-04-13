@@ -214,21 +214,22 @@ describe("SettingsDialog component", () => {
   })
 })
 
-describe("main.ts integration", () => {
+describe("app init integration", () => {
   const mainPath = resolve(srcDir, "main.ts")
+  const initPath = resolve(srcDir, "lib/app/init.ts")
 
-  test("imports useSettings in main.ts", () => {
+  test("main.ts delegates settings bootstrap to app init", () => {
     const main = readFileSync(mainPath, "utf-8")
-    expect(main).toContain("useSettings")
+    expect(main).toContain("ensureSettingsLoaded")
+    expect(main).toContain("./lib/app/init")
   })
 
-  test("applies initial theme via useSettings before hotkey registration", () => {
-    const main = readFileSync(mainPath, "utf-8")
-    const settingsIdx = main.indexOf("useSettings")
-    const hotkeyIdx = main.indexOf("useGlobalHotkey")
+  test("initializeApp resolves settings before hotkey registration", () => {
+    const init = readFileSync(initPath, "utf-8")
+    const settingsIdx = init.indexOf("const settings = useSettings()")
+    const hotkeyIdx = init.indexOf("registerHotkey")
     expect(settingsIdx).toBeGreaterThan(-1)
     expect(hotkeyIdx).toBeGreaterThan(-1)
-    // useSettings import should appear; initialization happens at module level
-    expect(main).toContain("useSettings")
+    expect(settingsIdx).toBeLessThan(hotkeyIdx)
   })
 })

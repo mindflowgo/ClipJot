@@ -1,5 +1,5 @@
-import { ref } from "vue"
-import type { Ref } from "vue"
+import { ref } from "../lib/reactivity"
+import type { Ref } from "../lib/reactivity"
 import type { CropBounds } from "../types/crop"
 
 export interface CropState {

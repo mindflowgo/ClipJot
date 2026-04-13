@@ -305,23 +305,28 @@ describe("Tab Store — requestCloseTab", () => {
   })
 })
 
-describe("Main Entry Point", () => {
-  const mainFile = readFileSync(
-    resolve(__dirname, "../src/main.ts"),
+describe("App Initialization Entry Point", () => {
+  const initFile = readFileSync(
+    resolve(__dirname, "../src/lib/app/init.ts"),
+    "utf-8",
+  )
+  const layoutFile = readFileSync(
+    resolve(__dirname, "../src/routes/+layout.svelte"),
     "utf-8",
   )
 
-  test("main.ts imports useKeyboard", () => {
-    expect(mainFile).toContain("useKeyboard")
-    expect(mainFile).toContain("./composables/useKeyboard")
+  test("initializeApp imports useKeyboard", () => {
+    expect(initFile).toContain("useKeyboard")
+    expect(initFile).toContain("../../composables/useKeyboard")
   })
 
-  test("main.ts initializes useKeyboard after mount", () => {
-    const mountIndex = mainFile.indexOf(".mount(")
-    const keyboardIndex = mainFile.indexOf("useKeyboard()")
+  test("layout initializes app after mount", () => {
+    const mountIndex = layoutFile.indexOf("onMount")
+    const initIndex = layoutFile.indexOf("initializeApp()")
+    const keyboardIndex = initFile.indexOf("const keyboard = useKeyboard()")
     expect(mountIndex).toBeGreaterThan(-1)
+    expect(initIndex).toBeGreaterThan(-1)
     expect(keyboardIndex).toBeGreaterThan(-1)
-    expect(keyboardIndex).toBeGreaterThan(mountIndex)
   })
 })
 

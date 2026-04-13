@@ -1,5 +1,5 @@
 import { describe, test, expect } from "bun:test"
-import { ref } from "vue"
+import { ref } from "../src/lib/reactivity"
 import { createViewportContext } from "../src/composables/useZoom"
 
 describe("Viewport Context / Zoom", () => {

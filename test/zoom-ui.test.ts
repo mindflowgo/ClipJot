@@ -1,7 +1,7 @@
 import { describe, test, expect } from "bun:test"
 import { readFileSync } from "fs"
 import { resolve } from "path"
-import { ref } from "vue"
+import { ref } from "../src/lib/reactivity"
 import { createViewportContext } from "../src/composables/useZoom"
 
 const componentsDir = resolve(__dirname, "../src/components")

@@ -1,4 +1,4 @@
-import { shallowRef } from "vue";
+import { shallowRef } from "../lib/reactivity";
 
 export interface ToastMessage {
   id: string;

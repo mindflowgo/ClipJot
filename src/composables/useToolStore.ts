@@ -1,4 +1,4 @@
-import { ref, computed } from "vue"
+import { ref, computed } from "../lib/reactivity"
 import { useSelection } from "./useSelection"
 import type { StrokeOptions } from "perfect-freehand"
 import type {

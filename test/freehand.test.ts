@@ -302,7 +302,7 @@ describe("createFreehandStrokeCommand runtime behavior", () => {
     const { createFreehandStrokeCommand } = await import(
       "../src/commands/FreehandStrokeCommand"
     )
-    const { shallowRef } = await import("vue")
+    const { shallowRef } = await import("../src/lib/reactivity")
     const strokes = shallowRef<
       import("../src/types/freehand").FreehandStroke[]
     >([])
@@ -345,7 +345,7 @@ describe("createFreehandStrokeCommand runtime behavior", () => {
     const { createFreehandStrokeCommand } = await import(
       "../src/commands/FreehandStrokeCommand"
     )
-    const { shallowRef } = await import("vue")
+    const { shallowRef } = await import("../src/lib/reactivity")
     const strokes = shallowRef<
       import("../src/types/freehand").FreehandStroke[]
     >([])
@@ -369,7 +369,7 @@ describe("createFreehandStrokeCommand runtime behavior", () => {
     const { createFreehandStrokeCommand } = await import(
       "../src/commands/FreehandStrokeCommand"
     )
-    const { shallowRef } = await import("vue")
+    const { shallowRef } = await import("../src/lib/reactivity")
     const strokes = shallowRef<
       import("../src/types/freehand").FreehandStroke[]
     >([])

@@ -1,5 +1,5 @@
-import { ref, computed } from "vue"
-import type { ComputedRef, InjectionKey, Ref } from "vue"
+import { ref, computed } from "../lib/reactivity"
+import type { ComputedRef, Ref } from "../lib/reactivity"
 
 export interface ViewportContext {
   /** Current zoom scale (1.0 = 100%) */
@@ -23,8 +23,7 @@ export interface ViewportContext {
   transformStyle: ComputedRef<string>
 }
 
-export const VIEWPORT_KEY: InjectionKey<ViewportContext> =
-  Symbol("viewport-context")
+export const VIEWPORT_KEY = Symbol("viewport-context")
 
 const MIN_ZOOM = 0.05
 const MAX_ZOOM = 8.0

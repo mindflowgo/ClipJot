@@ -1,5 +1,5 @@
-import { shallowRef } from "vue"
-import type { ShallowRef } from "vue"
+import { shallowRef } from "../lib/reactivity"
+import type { ShallowRef } from "../lib/reactivity"
 import type { Annotation, CalloutAnnotation } from "../types/annotations"
 
 export interface AnnotationStoreState {

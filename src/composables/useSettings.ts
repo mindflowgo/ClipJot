@@ -1,4 +1,4 @@
-import { ref, watch } from "vue"
+import { ref, watch } from "../lib/reactivity"
 import { invoke } from "@tauri-apps/api/core"
 
 export type ThemeSetting = "light" | "dark" | "system"

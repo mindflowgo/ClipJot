@@ -1,5 +1,5 @@
-import { ref, shallowRef } from "vue"
-import type { Ref, ShallowRef } from "vue"
+import { ref, shallowRef } from "../lib/reactivity"
+import type { Ref, ShallowRef } from "../lib/reactivity"
 import type {
   RectAnnotation,
   EllipseAnnotation,

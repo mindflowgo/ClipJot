@@ -1,5 +1,5 @@
-import { shallowRef } from "vue"
-import type { ShallowRef } from "vue"
+import { shallowRef } from "../lib/reactivity"
+import type { ShallowRef } from "../lib/reactivity"
 import { getStroke } from "perfect-freehand"
 import type { FreehandStroke, FreehandCheckpoint } from "../types/freehand"
 import { CHECKPOINT_INTERVAL } from "../types/freehand"
@@ -139,5 +139,4 @@ export function createDrawingState(): DrawingState {
 
   return state
 }
-
 

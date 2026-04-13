@@ -1,4 +1,4 @@
-import { shallowRef, ref, computed } from "vue"
+import { shallowRef, ref, computed } from "../lib/reactivity"
 import type { Tab } from "../types/tab"
 import { createUndoRedo } from "./useUndoRedo"
 import { createDrawingState } from "./useDrawing"
