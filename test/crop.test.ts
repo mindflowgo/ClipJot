@@ -10,6 +10,7 @@ const srcDir = resolve(__dirname, "../src")
 const typesDir = resolve(srcDir, "types")
 const composablesDir = resolve(srcDir, "composables")
 const commandsDir = resolve(srcDir, "commands")
+const componentsDir = resolve(srcDir, "components")
 
 describe("CropBounds Type", () => {
   test("crop.ts defines the CropBounds interface", () => {
@@ -195,5 +196,18 @@ describe("CropCommand integrates with undo/redo", () => {
 describe("TrimOverlay removed", () => {
   test("TrimOverlay.svelte does not exist", () => {
     expect(existsSync(resolve(__dirname, "../src/components/TrimOverlay.svelte"))).toBe(false)
+  })
+})
+
+describe("CropOverlay interaction", () => {
+  test("CropOverlay disables native selection during crop drags", () => {
+    const content = readFileSync(
+      resolve(componentsDir, "CropOverlay.svelte"),
+      "utf-8",
+    )
+
+    expect(content).toContain("disableNativeSelection")
+    expect(content).toContain("restoreNativeSelection")
+    expect(content).toContain("onpointercancel={onPointerCancel}")
   })
 })

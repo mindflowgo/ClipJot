@@ -3,6 +3,10 @@
   import type { CropBounds } from "../types/crop";
   import type { AspectRatioPreset } from "../types/tools";
   import { resolveAspectRatio, constrainToRatio } from "../utils/cropRatio";
+  import {
+    disableNativeSelection,
+    restoreNativeSelection,
+  } from "../lib/selectionGuard";
 
   type HandleId =
     | "nw"
@@ -97,6 +101,7 @@
 
   function onPointerDown(e: PointerEvent): void {
     if (e.button !== 0) return;
+    e.preventDefault();
 
     viewportEl =
       rootRef?.closest<HTMLElement>(".canvas-viewport") ?? null;
@@ -111,11 +116,13 @@
     dragStartBounds = null;
 
     pending = null;
+    disableNativeSelection();
     (e.target as HTMLElement).setPointerCapture(e.pointerId);
   }
 
   function onPointerMove(e: PointerEvent): void {
     if (!isDragging) return;
+    e.preventDefault();
 
     const pt = pointerToImage(e);
     if (!pt) return;
@@ -153,9 +160,11 @@
     }
   }
 
-  function onPointerUp(_e: PointerEvent): void {
+  function onPointerUp(e: PointerEvent): void {
     if (!isDragging) return;
     isDragging = false;
+    restorePointerCapture(e);
+    restoreNativeSelection();
 
     if (
       dragType === "draw" &&
@@ -171,6 +180,7 @@
 
   function onHandlePointerDown(e: PointerEvent, handle: HandleId): void {
     if (e.button !== 0) return;
+    e.preventDefault();
     e.stopPropagation();
 
     viewportEl =
@@ -184,7 +194,26 @@
     dragOriginX = pt.x;
     dragOriginY = pt.y;
     dragStartBounds = { ...pending };
+    disableNativeSelection();
     (e.target as HTMLElement).setPointerCapture(e.pointerId);
+  }
+
+  function onPointerCancel(e: PointerEvent): void {
+    if (!isDragging) return;
+    isDragging = false;
+    restorePointerCapture(e);
+    restoreNativeSelection();
+  }
+
+  function restorePointerCapture(e: PointerEvent): void {
+    const target = e.target;
+    if (!(target instanceof HTMLElement)) {
+      return;
+    }
+
+    if (target.hasPointerCapture(e.pointerId)) {
+      target.releasePointerCapture(e.pointerId);
+    }
   }
 
   function resizeWithHandle(
@@ -293,6 +322,7 @@
 
   onDestroy(() => {
     window.removeEventListener("keydown", onKeyDown);
+    restoreNativeSelection();
   });
 
   // ── Handle positions (image-space) ─────────────────────────────────────────
@@ -372,6 +402,7 @@
   onpointerdown={onPointerDown}
   onpointermove={onPointerMove}
   onpointerup={onPointerUp}
+  onpointercancel={onPointerCancel}
 >
   {#if pending}
     <!-- Top dim region -->
@@ -415,6 +446,7 @@
         onpointerdown={(e) => onHandlePointerDown(e, h.id)}
         onpointermove={onPointerMove}
         onpointerup={onPointerUp}
+        onpointercancel={onPointerCancel}
       ></div>
     {/each}
   {/if}
