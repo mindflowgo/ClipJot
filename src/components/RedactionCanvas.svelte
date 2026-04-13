@@ -163,7 +163,7 @@
 <canvas
   bind:this={canvasRef}
   class="redaction-canvas"
-/>
+></canvas>
 
 <style>
   .redaction-canvas {

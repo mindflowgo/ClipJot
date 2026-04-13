@@ -1,14 +1,11 @@
 <script lang="ts">
-  import { createEventDispatcher, onMount } from "svelte";
+  import { onMount } from "svelte";
 
-  const { message, type = "success", duration = 1000 } = $props<{
+  const { message, type = "success", duration = 1000, onDismiss } = $props<{
     message: string;
     type?: "success" | "error" | "warning";
     duration?: number;
-  }>();
-
-  const dispatch = createEventDispatcher<{
-    dismiss: void;
+    onDismiss?: () => void;
   }>();
 
   let visible = $state(false);
@@ -35,7 +32,7 @@
 
     timer = setTimeout(() => {
       visible = false;
-      dismissTimer = setTimeout(() => dispatch("dismiss"), 200);
+      dismissTimer = setTimeout(() => onDismiss?.(), 200);
     }, duration);
 
     return () => {

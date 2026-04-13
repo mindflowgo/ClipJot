@@ -1,17 +1,13 @@
 <script lang="ts">
-  import { createEventDispatcher } from "svelte";
   import type { Tab } from "../types/tab";
   import TabNameEditor from "./TabNameEditor.svelte";
 
-  const { tab, isActive } = $props<{
+  const { tab, isActive, onSelect, onClose, onRename } = $props<{
     tab: Tab;
     isActive: boolean;
-  }>();
-
-  const dispatch = createEventDispatcher<{
-    select: string;
-    close: string;
-    rename: [string, string];
+    onSelect?: (tabId: string) => void;
+    onClose?: (tabId: string) => void;
+    onRename?: (tabId: string, newName: string) => void;
   }>();
 
   let isRenaming = $state(false);
@@ -23,7 +19,7 @@
 
   function handleRenameConfirm(newName: string): void {
     isRenaming = false;
-    dispatch("rename", [tab.id, newName]);
+    onRename?.(tab.id, newName);
   }
 
   function handleRenameCancel(): void {
@@ -32,7 +28,7 @@
 
   function handleClose(e: MouseEvent): void {
     e.stopPropagation();
-    dispatch("close", tab.id);
+    onClose?.(tab.id);
   }
 </script>
 
@@ -42,27 +38,27 @@
   class:tab-item--clipboard={tab.type === "clipboard"}
   class:tab-item--copied={tab.copiedSinceLastEdit}
   class:tab-item--editing={tab.type === "editing"}
-  on:click={() => dispatch("select", tab.id)}
-  on:dblclick={handleDoubleClick}
+  onclick={() => onSelect?.(tab.id)}
+  ondblclick={handleDoubleClick}
 >
   {#if isRenaming}
     <TabNameEditor
       currentName={tab.name}
-      on:confirm={(event) => handleRenameConfirm(event.detail)}
-      on:cancel={handleRenameCancel}
+      onConfirm={handleRenameConfirm}
+      onCancel={handleRenameCancel}
     />
   {:else}
     <span class="tab-item__name">{tab.name}</span>
   {/if}
   {#if tab.copiedSinceLastEdit && tab.type !== "clipboard"}
-    <span class="tab-item__badge" />
+    <span class="tab-item__badge"></span>
   {/if}
   {#if tab.type === "editing"}
     <span
       class="tab-item__close"
       role="button"
       aria-label="Close tab"
-      on:click={handleClose}
+      onclick={handleClose}
     >
       <svg
         width="10"

@@ -551,7 +551,7 @@
     stroke-width="1"
     stroke-dasharray="4 2"
     class="selection-bounds"
-    on:pointerdown={onBoundsPointerDown}
+    onpointerdown={onBoundsPointerDown}
   />
 
   <!-- Bounds-based resize handles (rect, ellipse, callout, text) -->
@@ -567,7 +567,7 @@
       stroke-width="1.5"
       rx="1"
       style={`cursor: ${handle.cursor}; pointer-events: auto;`}
-      on:pointerdown={(e) => onHandlePointerDown(e, handle.id)}
+      onpointerdown={(e) => onHandlePointerDown(e, handle.id)}
     />
   {/each}
 
@@ -583,7 +583,7 @@
       stroke-width="1.5"
       rx="1"
       style={`cursor: ${ep.cursor}; pointer-events: auto;`}
-      on:pointerdown={(e) => onEndpointPointerDown(e, ep.id)}
+      onpointerdown={(e) => onEndpointPointerDown(e, ep.id)}
     />
   {/each}
 
@@ -598,7 +598,7 @@
       stroke-width="1.5"
       class="bezier-control-handle"
       style="cursor: move; pointer-events: auto;"
-      on:pointerdown={onControlPointerDown}
+      onpointerdown={onControlPointerDown}
     />
   {/if}
 </g>

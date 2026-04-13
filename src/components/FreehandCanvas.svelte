@@ -286,10 +286,10 @@
   bind:this={canvasRef}
   class="freehand-canvas"
   style={`pointer-events: ${pointerEventsStyle};`}
-  on:pointerdown={onPointerDown}
-  on:pointermove={onPointerMove}
-  on:pointerup={onPointerUp}
-/>
+  onpointerdown={onPointerDown}
+  onpointermove={onPointerMove}
+  onpointerup={onPointerUp}
+></canvas>
 
 <style>
   .freehand-canvas {

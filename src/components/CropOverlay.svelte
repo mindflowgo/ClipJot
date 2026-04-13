@@ -369,41 +369,41 @@
   bind:this={rootRef}
   class="crop-overlay"
   style={`width: ${imageWidth}px; height: ${imageHeight}px;`}
-  on:pointerdown={onPointerDown}
-  on:pointermove={onPointerMove}
-  on:pointerup={onPointerUp}
+  onpointerdown={onPointerDown}
+  onpointermove={onPointerMove}
+  onpointerup={onPointerUp}
 >
   {#if pending}
     <!-- Top dim region -->
     <div
       class="crop-overlay__dim"
       style={`top: 0; left: 0; width: ${imageWidth}px; height: ${pending.y}px;`}
-    />
+    ></div>
     <!-- Bottom dim region -->
     <div
       class="crop-overlay__dim"
       style={`top: ${pending.y + pending.height}px; left: 0; width: ${imageWidth}px; height: ${
         imageHeight - pending.y - pending.height
       }px;`}
-    />
+    ></div>
     <!-- Left dim region -->
     <div
       class="crop-overlay__dim"
       style={`top: ${pending.y}px; left: 0; width: ${pending.x}px; height: ${pending.height}px;`}
-    />
+    ></div>
     <!-- Right dim region -->
     <div
       class="crop-overlay__dim"
       style={`top: ${pending.y}px; left: ${pending.x + pending.width}px; width: ${
         imageWidth - pending.x - pending.width
       }px; height: ${pending.height}px;`}
-    />
+    ></div>
 
     <!-- Selection border -->
     <div
       class="crop-overlay__selection"
       style={`top: ${pending.y}px; left: ${pending.x}px; width: ${pending.width}px; height: ${pending.height}px;`}
-    />
+    ></div>
 
     <!-- Resize handles -->
     {#each visibleHandles as h (h.id)}
@@ -412,10 +412,10 @@
         style={`left: ${h.cx(pending) - HANDLE_SIZE / 2}px; top: ${
           h.cy(pending) - HANDLE_SIZE / 2
         }px; width: ${HANDLE_SIZE}px; height: ${HANDLE_SIZE}px; cursor: ${h.cursor};`}
-        on:pointerdown={(e) => onHandlePointerDown(e, h.id)}
-        on:pointermove={onPointerMove}
-        on:pointerup={onPointerUp}
-      />
+        onpointerdown={(e) => onHandlePointerDown(e, h.id)}
+        onpointermove={onPointerMove}
+        onpointerup={onPointerUp}
+      ></div>
     {/each}
   {/if}
 </div>

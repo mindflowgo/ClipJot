@@ -34,6 +34,8 @@
   }>();
 
   let editorRef: HTMLDivElement | null = $state(null);
+  let syncedAnnotationId = $state(annotation?.id ?? "");
+  let lastPropHtml = $state(annotation?.htmlContent ?? "");
 
   /**
    * Guard against the first blur that fires during the pointer event cycle
@@ -50,8 +52,10 @@
     void (async () => {
       await tick();
       if (editorRef) {
-        editorRef.innerHTML = annotation.htmlContent;
+        editorRef.innerHTML = annotation?.htmlContent ?? "";
       }
+      syncedAnnotationId = annotation?.id ?? "";
+      lastPropHtml = annotation?.htmlContent ?? "";
       // Use setTimeout(0) to push focus to the end of the macrotask queue,
       // *after* the full pointer-event cycle (pointerdown → pointerup → click)
       // that created this editor has finished.  requestAnimationFrame fires
@@ -77,10 +81,17 @@
 
   // Update content if annotation changes externally
   $effect(() => {
-    const newContent = annotation.htmlContent;
-    if (editorRef && editorRef.innerHTML !== newContent) {
+    const annotationId = annotation?.id ?? "";
+    const newContent = annotation?.htmlContent ?? "";
+    const annotationChanged = annotationId !== syncedAnnotationId;
+    const htmlChangedExternally = newContent !== lastPropHtml;
+
+    if (editorRef && (annotationChanged || htmlChangedExternally)) {
       editorRef.innerHTML = newContent;
     }
+
+    syncedAnnotationId = annotationId;
+    lastPropHtml = newContent;
   });
 
   function onBlur(): void {
@@ -268,26 +279,28 @@
     bind:this={editorRef}
     class="text-editor-overlay"
     contenteditable="true"
+    role="textbox"
+    aria-multiline="true"
     style={`${
       annotation.fixedWidth ? `width: ${annotation.width}px;` : ""
     }${annotation.fixedWidth ? "" : "min-width: 60px;"}min-height: 1.4em;font-family: ${annotation.fontFamily};font-size: ${annotation.fontSize}px;color: ${annotation.strokeColor};background-color: ${
       annotation.fill ? annotation.fillColor : "transparent"
     };`}
-    on:blur={onBlur}
-    on:input={onInput}
-    on:keydown={onKeydown}
-    on:paste={onPaste}
-  />
+    onblur={onBlur}
+    oninput={onInput}
+    onkeydown={onKeydown}
+    onpaste={onPaste}
+  ></div>
   <!-- Left resize handle -->
   <div
     class="text-editor-handle text-editor-handle--ml"
-    on:pointerdown={(e) => onHandlePointerDown(e, "ml")}
-  />
+    onpointerdown={(e) => onHandlePointerDown(e, "ml")}
+  ></div>
   <!-- Right resize handle -->
   <div
     class="text-editor-handle text-editor-handle--mr"
-    on:pointerdown={(e) => onHandlePointerDown(e, "mr")}
-  />
+    onpointerdown={(e) => onHandlePointerDown(e, "mr")}
+  ></div>
 </div>
 
 <style>

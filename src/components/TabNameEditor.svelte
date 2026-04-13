@@ -1,13 +1,10 @@
 <script lang="ts">
-  import { createEventDispatcher, onMount, tick } from "svelte";
+  import { onMount, tick } from "svelte";
 
-  const { currentName } = $props<{
+  const { currentName, onConfirm, onCancel } = $props<{
     currentName: string;
-  }>();
-
-  const dispatch = createEventDispatcher<{
-    confirm: string;
-    cancel: void;
+    onConfirm?: (name: string) => void;
+    onCancel?: () => void;
   }>();
 
   let inputRef = $state<HTMLInputElement | null>(null);
@@ -20,9 +17,9 @@
 
   function handleKeydown(e: KeyboardEvent): void {
     if (e.key === "Enter") {
-      dispatch("confirm", value);
+      onConfirm?.(value);
     } else if (e.key === "Escape") {
-      dispatch("cancel");
+      onCancel?.();
     }
   }
 </script>
@@ -32,8 +29,8 @@
   bind:value={value}
   class="tab-name-editor"
   type="text"
-  on:keydown={handleKeydown}
-  on:blur={() => dispatch("confirm", value)}
+  onkeydown={handleKeydown}
+  onblur={() => onConfirm?.(value)}
 />
 
 <style>

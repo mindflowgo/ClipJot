@@ -16,6 +16,12 @@ describe("Export Composable", () => {
     expect(exportFile).toContain("export async function copyTabToClipboard");
   });
 
+  test("exports browser download helper for preview saves", () => {
+    expect(exportFile).toContain("export async function downloadTabToBrowser");
+    expect(exportFile).toContain('document.createElement("a")');
+    expect(exportFile).toContain("link.download");
+  });
+
   test("uses OffscreenCanvas for flattening", () => {
     expect(exportFile).toContain("OffscreenCanvas");
   });
@@ -47,6 +53,11 @@ describe("Export Composable", () => {
   test("converts to RGBA for Tauri clipboard API", () => {
     expect(exportFile).toContain("getImageData");
     expect(exportFile).toContain("Uint8Array");
+  });
+
+  test("falls back to browser clipboard image writes", () => {
+    expect(exportFile).toContain("ClipboardItem");
+    expect(exportFile).toContain("navigator.clipboard.write");
   });
 });
 

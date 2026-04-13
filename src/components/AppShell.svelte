@@ -10,7 +10,11 @@
   import { useTabStore } from "../composables/useTabStore";
   import { useToast } from "../composables/useToast";
   import { readClipboardImage } from "../composables/useClipboard";
-  import { copyTabToClipboard, saveTabToFile } from "../composables/useExport";
+  import {
+    copyTabToClipboard,
+    downloadTabToBrowser,
+    saveTabToFile,
+  } from "../composables/useExport";
   import { useMenuEvents } from "../composables/useMenuEvents";
   import { useCopyStats } from "../composables/useCopyStats";
   import { useSelection } from "../composables/useSelection";
@@ -176,18 +180,25 @@
     }
 
     try {
-      const { save } = await import("@tauri-apps/plugin-dialog");
       const defaultName = `${tab.name.replace(/[/:]/g, "-")}.png`;
-      const path = await save({
-        defaultPath: defaultName,
-        filters: [{ name: "PNG Image", extensions: ["png"] }],
-      });
+      if (isTauri()) {
+        const { save } = await import("@tauri-apps/plugin-dialog");
+        const path = await save({
+          defaultPath: defaultName,
+          filters: [{ name: "PNG Image", extensions: ["png"] }],
+        });
 
-      if (path) {
+        if (!path) {
+          return;
+        }
+
         await saveTabToFile(tab, path);
-        success("Saved");
-        incrementCopyStats();
+      } else {
+        await downloadTabToBrowser(tab, defaultName);
       }
+
+      success("Saved");
+      incrementCopyStats();
     } catch (saveError) {
       console.error("[ClipJot] Save failed:", saveError);
       error("Save failed");
@@ -284,7 +295,7 @@
   />
 
   {#if showSettings}
-    <SettingsDialog on:close={() => (showSettings = false)} />
+    <SettingsDialog onClose={() => (showSettings = false)} />
   {/if}
 
   {#each $toasts as toast (toast.id)}
@@ -292,7 +303,7 @@
       message={toast.message}
       type={toast.type}
       duration={toast.duration}
-      on:dismiss={() => dismiss(toast.id)}
+      onDismiss={() => dismiss(toast.id)}
     />
   {/each}
 </div>

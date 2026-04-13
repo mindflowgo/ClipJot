@@ -80,6 +80,14 @@
     pendingCloseTabName = "";
   }
 
+  function handleDialogBackdropClick(event: MouseEvent): void {
+    if (event.target !== event.currentTarget) {
+      return;
+    }
+
+    handleCancelClose();
+  }
+
   function startRename(tab: Tab): void {
     if (tab.type === "clipboard") return;
     renamingTabId = tab.id;
@@ -117,8 +125,8 @@
       class:tab-item--clipboard={tab.type === "clipboard"}
       class:tab-item--copied={tab.copiedSinceLastEdit}
       class:tab-item--editing={tab.type === "editing"}
-      on:click={() => setActiveTab(tab.id)}
-      on:dblclick={() => startRename(tab)}
+      onclick={() => setActiveTab(tab.id)}
+      ondblclick={() => startRename(tab)}
     >
       {#if renamingTabId === tab.id}
         <input
@@ -126,21 +134,21 @@
           bind:value={renameValue}
           class="tab-name-editor"
           type="text"
-          on:keydown={(event) => handleRenameKeydown(event, tab.id)}
-          on:blur={() => handleRenameBlur(tab.id)}
+          onkeydown={(event) => handleRenameKeydown(event, tab.id)}
+          onblur={() => handleRenameBlur(tab.id)}
         />
       {:else}
         <span class="tab-item__name">{tab.name}</span>
       {/if}
       {#if tab.copiedSinceLastEdit && tab.type !== "clipboard"}
-        <span class="tab-item__badge" />
+        <span class="tab-item__badge"></span>
       {/if}
       {#if tab.type === "editing"}
         <span
           class="tab-item__close"
           role="button"
           aria-label="Close tab"
-          on:click={(event) => {
+          onclick={(event) => {
             event.stopPropagation();
             void handleClose(tab.id);
           }}
@@ -179,7 +187,7 @@
 </div>
 
 {#if pendingCloseTabId}
-  <div class="dialog-backdrop" on:click|self={handleCancelClose}>
+  <div class="dialog-backdrop" onclick={handleDialogBackdropClick}>
     <div
       class="dialog"
       role="dialog"
@@ -191,16 +199,16 @@
         "{pendingCloseTabName}" has edits that haven't been copied to clipboard.
       </p>
       <div class="dialog__actions">
-        <button class="dialog__btn dialog__btn--secondary" on:click={handleDiscard}>
+        <button class="dialog__btn dialog__btn--secondary" onclick={handleDiscard}>
           Discard
         </button>
-        <button class="dialog__btn dialog__btn--secondary" on:click={handleCancelClose}>
+        <button class="dialog__btn dialog__btn--secondary" onclick={handleCancelClose}>
           Cancel
         </button>
         <button
           class="dialog__btn dialog__btn--primary"
           autofocus
-          on:click={() => void handleCopyAndClose()}
+          onclick={() => void handleCopyAndClose()}
         >
           Copy &amp; Close
         </button>

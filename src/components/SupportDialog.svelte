@@ -1,10 +1,10 @@
 <script lang="ts">
-  import { createEventDispatcher, onMount } from "svelte";
+  import { onMount } from "svelte";
   import { openUrl } from "@tauri-apps/plugin-opener";
   import bmcLogo from "../assets/bmc-logo.svg";
 
-  const dispatch = createEventDispatcher<{
-    close: void;
+  const { onClose } = $props<{
+    onClose?: () => void;
   }>();
 
   function portal(node: HTMLElement): { destroy: () => void } {
@@ -22,12 +22,20 @@
 
   function onKeydown(event: KeyboardEvent): void {
     if (event.key === "Escape") {
-      dispatch("close");
+      onClose?.();
     }
   }
 
   async function handleBuyMeCoffee(): Promise<void> {
     await openUrl("https://www.buymeacoffee.com/marvec");
+  }
+
+  function handleBackdropClick(event: MouseEvent): void {
+    if (event.target !== event.currentTarget) {
+      return;
+    }
+
+    onClose?.();
   }
 
   onMount(() => {
@@ -38,7 +46,7 @@
   });
 </script>
 
-<div class="support-backdrop" use:portal on:click|self={() => dispatch("close")}>
+<div class="support-backdrop" use:portal onclick={handleBackdropClick}>
   <div
     class="support-dialog"
     role="dialog"
@@ -50,7 +58,7 @@
       <button
         class="support-dialog__close"
         aria-label="Close"
-        on:click={() => dispatch("close")}
+        onclick={() => onClose?.()}
       >
         &times;
       </button>
@@ -62,7 +70,7 @@
         consider buying me a coffee - I'll add you to the list of supporters on
         the website!
       </p>
-      <button class="support-dialog__bmc-btn" on:click={handleBuyMeCoffee}>
+      <button class="support-dialog__bmc-btn" onclick={handleBuyMeCoffee}>
         <img src={bmcLogo} alt="" class="support-dialog__bmc-icon" />
         Buy me a coffee
       </button>

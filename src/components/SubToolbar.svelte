@@ -653,7 +653,7 @@
 </div>
 
 {#if showSupport}
-  <SupportDialog on:close={() => (showSupport = false)} />
+  <SupportDialog onClose={() => (showSupport = false)} />
 {/if}
 
 <style>

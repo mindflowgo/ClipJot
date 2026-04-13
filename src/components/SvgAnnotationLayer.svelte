@@ -96,6 +96,14 @@
     }
   }
 
+  function handleSvgPointerDown(event: PointerEvent): void {
+    if (event.target !== event.currentTarget) {
+      return
+    }
+
+    onBackgroundPointerDown()
+  }
+
   function onResizeText(annotationId: string, width: number, newX: number): void {
     dispatch("resize-text", { annotationId, width, newX });
   }
@@ -118,7 +126,7 @@
   class:svg-annotation-layer--select-mode={isSelectMode}
   viewBox={`0 0 ${imageWidth} ${imageHeight}`}
   xmlns="http://www.w3.org/2000/svg"
-  on:pointerdown|self={onBackgroundPointerDown}
+  onpointerdown={handleSvgPointerDown}
 >
   <!-- Render each annotation based on type -->
   {#each annotations as annotation (annotation.id)}

@@ -1,10 +1,10 @@
 <script lang="ts">
-  import { createEventDispatcher, onMount } from "svelte";
+  import { onMount } from "svelte";
   import { useSettings } from "../composables/useSettings";
   import type { ThemeSetting } from "../composables/useSettings";
 
-  const dispatch = createEventDispatcher<{
-    close: void;
+  const { onClose } = $props<{
+    onClose?: () => void;
   }>();
 
   const {
@@ -66,9 +66,17 @@
     setShowInTray(target.checked);
   }
 
+  function handleBackdropClick(event: MouseEvent): void {
+    if (event.target !== event.currentTarget) {
+      return;
+    }
+
+    onClose?.();
+  }
+
   function onKeydown(event: KeyboardEvent): void {
     if (event.key === "Escape") {
-      dispatch("close");
+      onClose?.();
     }
   }
 
@@ -80,7 +88,7 @@
   });
 </script>
 
-<div class="settings-backdrop" use:portal on:click|self={() => dispatch("close")}>
+<div class="settings-backdrop" use:portal onclick={handleBackdropClick}>
   <div
     class="settings-dialog"
     role="dialog"
@@ -92,7 +100,7 @@
       <button
         class="settings-dialog__close"
         aria-label="Close settings"
-        on:click={() => dispatch("close")}
+        onclick={() => onClose?.()}
       >
         &times;
       </button>
@@ -106,7 +114,7 @@
         <select
           class="settings-field__select"
           value={$theme}
-          on:change={handleThemeChange}
+          onchange={handleThemeChange}
         >
           <option value="light">Light</option>
           <option value="dark">Dark</option>
@@ -124,7 +132,7 @@
           min="1"
           max="5"
           value={$zoomSensitivity}
-          on:input={handleZoomSensitivity}
+          oninput={handleZoomSensitivity}
         />
       </label>
     </section>
@@ -138,7 +146,7 @@
           type="checkbox"
           class="settings-field__checkbox"
           checked={$autoCopyOnClose}
-          on:change={handleToggleAutoCopy}
+          onchange={handleToggleAutoCopy}
         />
       </label>
     </section>
@@ -152,7 +160,7 @@
           type="text"
           class="settings-field__input"
           value={$tabNamePattern}
-          on:input={handleTabNamePattern}
+          oninput={handleTabNamePattern}
         />
       </label>
     </section>
@@ -171,7 +179,7 @@
           type="checkbox"
           class="settings-field__checkbox"
           checked={$autostart}
-          on:change={handleToggleAutostart}
+          onchange={handleToggleAutostart}
         />
       </label>
 
@@ -181,7 +189,7 @@
           type="checkbox"
           class="settings-field__checkbox"
           checked={$showInTray}
-          on:change={handleToggleShowInTray}
+          onchange={handleToggleShowInTray}
         />
       </label>
     </section>

@@ -94,7 +94,7 @@
   <div class="toolbar__tools" role="group" aria-label="Drawing tools">
     {#each tools as tool, index (index)}
       {#if isSeparator(tool)}
-        <div class="toolbar__divider" role="separator" />
+        <div class="toolbar__divider" role="separator"></div>
       {:else}
         <ToolButton
           toolId={asTool(tool).id}
@@ -107,7 +107,7 @@
     {/each}
   </div>
 
-  <div class="toolbar__spacer" />
+  <div class="toolbar__spacer"></div>
 
   <div class="toolbar__actions" role="group" aria-label="Actions">
     <ActionButton
@@ -123,7 +123,7 @@
       onClick={onRedo}
     />
 
-    <div class="toolbar__divider" role="separator" />
+    <div class="toolbar__divider" role="separator"></div>
 
     <ActionButton
       icon={Copy}
@@ -136,7 +136,7 @@
       onClick={onSave}
     />
 
-    <div class="toolbar__divider" role="separator" />
+    <div class="toolbar__divider" role="separator"></div>
 
     <ActionButton
       icon={RefreshCw}
@@ -149,7 +149,7 @@
       onClick={onDuplicate}
     />
 
-    <div class="toolbar__divider" role="separator" />
+    <div class="toolbar__divider" role="separator"></div>
 
     <ActionButton
       icon={Settings}

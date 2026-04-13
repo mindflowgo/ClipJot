@@ -1,14 +1,9 @@
 <script lang="ts">
-  import { createEventDispatcher } from "svelte";
-
-  const { tabName } = $props<{
+  const { tabName, onCopyAndClose, onDiscard, onCancel } = $props<{
     tabName: string;
-  }>();
-
-  const dispatch = createEventDispatcher<{
-    copyAndClose: void;
-    discard: void;
-    cancel: void;
+    onCopyAndClose?: () => void;
+    onDiscard?: () => void;
+    onCancel?: () => void;
   }>();
 
   function portal(node: HTMLElement): { destroy: () => void } {
@@ -23,9 +18,17 @@
       },
     };
   }
+
+  function handleBackdropClick(event: MouseEvent): void {
+    if (event.target !== event.currentTarget) {
+      return;
+    }
+
+    onCancel?.();
+  }
 </script>
 
-<div class="dialog-backdrop" use:portal on:click|self={() => dispatch("cancel")}>
+<div class="dialog-backdrop" use:portal onclick={handleBackdropClick}>
   <div
     class="dialog"
     role="dialog"
@@ -39,20 +42,20 @@
     <div class="dialog__actions">
       <button
         class="dialog__btn dialog__btn--secondary"
-        on:click={() => dispatch("discard")}
+        onclick={() => onDiscard?.()}
       >
         Discard
       </button>
       <button
         class="dialog__btn dialog__btn--secondary"
-        on:click={() => dispatch("cancel")}
+        onclick={() => onCancel?.()}
       >
         Cancel
       </button>
       <button
         class="dialog__btn dialog__btn--primary"
         autofocus
-        on:click={() => dispatch("copyAndClose")}
+        onclick={() => onCopyAndClose?.()}
       >
         Copy &amp; Close
       </button>
