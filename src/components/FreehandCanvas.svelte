@@ -70,9 +70,13 @@
     return unsub;
   });
 
-  let strokesValue = $state(drawingState.strokes.value);
+  const strokesStore = $derived(drawingState.strokes);
+  let strokesValue = $state<FreehandStroke[]>([]);
   $effect(() => {
-    const unsub = drawingState.strokes.subscribe((value: FreehandStroke[]) => {
+    const store = strokesStore;
+    strokesValue = store.value;
+
+    const unsub = store.subscribe((value: FreehandStroke[]) => {
       strokesValue = value;
     });
     return unsub;

@@ -9,13 +9,13 @@ function readComponent(name: string): string {
 }
 
 describe("ContextualPanel", () => {
-  test("ContextualPanel.vue exists", () => {
-    expect(existsSync(resolve(componentsDir, "ContextualPanel.vue"))).toBe(
+  test("ContextualPanel.svelte exists", () => {
+    expect(existsSync(resolve(componentsDir, "ContextualPanel.svelte"))).toBe(
       true,
     )
   })
 
-  const panel = readComponent("ContextualPanel.vue")
+  const panel = readComponent("ContextualPanel.svelte")
 
   test("imports useSelection composable", () => {
     expect(panel).toContain("useSelection")
@@ -35,7 +35,7 @@ describe("ContextualPanel", () => {
   })
 
   test("shows only when exactly one annotation is selected", () => {
-    expect(panel).toContain("selectedIds.value.size !== 1")
+    expect(panel).toContain("selectedIdsValue.size !== 1")
     expect(panel).toContain("visible")
   })
 
@@ -93,7 +93,7 @@ describe("ContextualPanel", () => {
 })
 
 describe("CanvasViewport includes ContextualPanel", () => {
-  const viewport = readComponent("CanvasViewport.vue")
+  const viewport = readComponent("CanvasViewport.svelte")
 
   test("imports ContextualPanel", () => {
     expect(viewport).toContain("ContextualPanel")

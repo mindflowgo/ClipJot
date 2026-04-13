@@ -1,9 +1,14 @@
 <script lang="ts">
+  import { onDestroy } from "svelte";
   import type {
     Annotation,
     ArrowAnnotation,
     LineAnnotation,
   } from "../types/annotations";
+  import {
+    disableNativeSelection,
+    restoreNativeSelection,
+  } from "../lib/selectionGuard";
 
   type Props = {
     annotation: Annotation;
@@ -194,6 +199,7 @@
     if (e.button !== 0) return;
     e.preventDefault();
     e.stopPropagation();
+    disableNativeSelection();
 
     captureCTM(e.currentTarget as SVGElement);
     captureSnapshot();
@@ -216,9 +222,11 @@
     target.setPointerCapture(e.pointerId);
     target.addEventListener("pointermove", onBoundsPointerMove);
     target.addEventListener("pointerup", onBoundsPointerUp);
+    target.addEventListener("pointercancel", onBoundsPointerUp);
   }
 
   function onBoundsPointerMove(e: PointerEvent): void {
+    e.preventDefault();
     const cur = screenToSvg(e.clientX, e.clientY);
     const dx = cur.x - moveStartSvg.x;
     const dy = cur.y - moveStartSvg.y;
@@ -247,8 +255,12 @@
     const target = e.currentTarget as SVGElement;
     target.removeEventListener("pointermove", onBoundsPointerMove);
     target.removeEventListener("pointerup", onBoundsPointerUp);
-    target.releasePointerCapture(e.pointerId);
+    target.removeEventListener("pointercancel", onBoundsPointerUp);
+    if (target.hasPointerCapture(e.pointerId)) {
+      target.releasePointerCapture(e.pointerId);
+    }
     dragSvgCTM = null;
+    restoreNativeSelection();
     commitDrag();
   }
 
@@ -270,6 +282,7 @@
 
     captureCTM(e.currentTarget as SVGElement);
     captureSnapshot();
+    disableNativeSelection();
 
     resizeHandleId = handleId;
     resizeStartSvg = screenToSvg(e.clientX, e.clientY);
@@ -279,9 +292,11 @@
     target.setPointerCapture(e.pointerId);
     target.addEventListener("pointermove", onHandlePointerMove);
     target.addEventListener("pointerup", onHandlePointerUp);
+    target.addEventListener("pointercancel", onHandlePointerUp);
   }
 
   function onHandlePointerMove(e: PointerEvent): void {
+    e.preventDefault();
     const cur = screenToSvg(e.clientX, e.clientY);
     const dx = cur.x - resizeStartSvg.x;
     const dy = cur.y - resizeStartSvg.y;
@@ -340,9 +355,13 @@
     const target = e.currentTarget as SVGElement;
     target.removeEventListener("pointermove", onHandlePointerMove);
     target.removeEventListener("pointerup", onHandlePointerUp);
-    target.releasePointerCapture(e.pointerId);
+    target.removeEventListener("pointercancel", onHandlePointerUp);
+    if (target.hasPointerCapture(e.pointerId)) {
+      target.releasePointerCapture(e.pointerId);
+    }
     resizeHandleId = "";
     dragSvgCTM = null;
+    restoreNativeSelection();
     commitDrag();
   }
 
@@ -355,6 +374,7 @@
   function onEndpointPointerDown(e: PointerEvent, id: string): void {
     e.preventDefault();
     e.stopPropagation();
+    disableNativeSelection();
 
     captureCTM(e.currentTarget as SVGElement);
     captureSnapshot();
@@ -372,9 +392,11 @@
     target.setPointerCapture(e.pointerId);
     target.addEventListener("pointermove", onEndpointPointerMove);
     target.addEventListener("pointerup", onEndpointPointerUp);
+    target.addEventListener("pointercancel", onEndpointPointerUp);
   }
 
   function onEndpointPointerMove(e: PointerEvent): void {
+    e.preventDefault();
     const cur = screenToSvg(e.clientX, e.clientY);
     const dx = cur.x - endpointStartSvg.x;
     const dy = cur.y - endpointStartSvg.y;
@@ -391,9 +413,13 @@
     const target = e.currentTarget as SVGElement;
     target.removeEventListener("pointermove", onEndpointPointerMove);
     target.removeEventListener("pointerup", onEndpointPointerUp);
-    target.releasePointerCapture(e.pointerId);
+    target.removeEventListener("pointercancel", onEndpointPointerUp);
+    if (target.hasPointerCapture(e.pointerId)) {
+      target.releasePointerCapture(e.pointerId);
+    }
     endpointId = "";
     dragSvgCTM = null;
+    restoreNativeSelection();
     commitDrag();
   }
 
@@ -405,6 +431,7 @@
   function onControlPointerDown(e: PointerEvent): void {
     e.preventDefault();
     e.stopPropagation();
+    disableNativeSelection();
 
     captureCTM(e.currentTarget as SVGElement);
     captureSnapshot();
@@ -416,9 +443,11 @@
     target.setPointerCapture(e.pointerId);
     target.addEventListener("pointermove", onControlPointerMove);
     target.addEventListener("pointerup", onControlPointerUp);
+    target.addEventListener("pointercancel", onControlPointerUp);
   }
 
   function onControlPointerMove(e: PointerEvent): void {
+    e.preventDefault();
     const cur = screenToSvg(e.clientX, e.clientY);
     const dx = cur.x - controlStartSvg.x;
     const dy = cur.y - controlStartSvg.y;
@@ -440,8 +469,12 @@
     const target = e.currentTarget as SVGElement;
     target.removeEventListener("pointermove", onControlPointerMove);
     target.removeEventListener("pointerup", onControlPointerUp);
-    target.releasePointerCapture(e.pointerId);
+    target.removeEventListener("pointercancel", onControlPointerUp);
+    if (target.hasPointerCapture(e.pointerId)) {
+      target.releasePointerCapture(e.pointerId);
+    }
     dragSvgCTM = null;
+    restoreNativeSelection();
     commitDrag();
   }
 
@@ -452,6 +485,10 @@
   let textDragStartX = 0;
 
   function onTextHandlePointerDown(e: PointerEvent, handleId: string): void {
+    e.preventDefault();
+    e.stopPropagation();
+    disableNativeSelection();
+
     captureCTM(e.currentTarget as SVGElement);
 
     resizeHandleId = handleId;
@@ -463,9 +500,11 @@
     target.setPointerCapture(e.pointerId);
     target.addEventListener("pointermove", onTextHandlePointerMove);
     target.addEventListener("pointerup", onTextHandlePointerUp);
+    target.addEventListener("pointercancel", onTextHandlePointerUp);
   }
 
   function onTextHandlePointerMove(e: PointerEvent): void {
+    e.preventDefault();
     const startSvgX = screenToSvg(textDragStartScreenX, 0).x;
     const curSvgX = screenToSvg(e.clientX, 0).x;
     const deltaSvg = curSvgX - startSvgX;
@@ -486,10 +525,18 @@
     const target = e.currentTarget as SVGElement;
     target.removeEventListener("pointermove", onTextHandlePointerMove);
     target.removeEventListener("pointerup", onTextHandlePointerUp);
-    target.releasePointerCapture(e.pointerId);
+    target.removeEventListener("pointercancel", onTextHandlePointerUp);
+    if (target.hasPointerCapture(e.pointerId)) {
+      target.releasePointerCapture(e.pointerId);
+    }
     resizeHandleId = "";
     dragSvgCTM = null;
+    restoreNativeSelection();
   }
+
+  onDestroy(() => {
+    restoreNativeSelection();
+  });
 </script>
 
 <g class="selection-handles">

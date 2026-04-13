@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onMount } from "svelte";
-  import { invoke } from "@tauri-apps/api/core";
+  import { invoke, isTauri } from "@tauri-apps/api/core";
   import TabBar from "./TabBar.svelte";
   import Toolbar from "./Toolbar.svelte";
   import SubToolbar from "./SubToolbar.svelte";
@@ -75,6 +75,10 @@
   });
 
   function setMenuItemEnabled(id: string, enabled: boolean): void {
+    if (!isTauri()) {
+      return;
+    }
+
     void invoke("set_menu_item_enabled", { id, enabled }).catch(() => {
       // no-op outside Tauri
     });
@@ -112,9 +116,11 @@
     let destroyed = false;
     let unlistenMenu: (() => void) | undefined;
 
-    void invoke("set_tray_mode", { enabled: $showInTray }).catch(() => {
-      // no-op outside Tauri
-    });
+    if (isTauri()) {
+      void invoke("set_tray_mode", { enabled: $showInTray }).catch(() => {
+        // no-op outside Tauri
+      });
+    }
 
     window.addEventListener("open-settings", handleOpenSettings);
 

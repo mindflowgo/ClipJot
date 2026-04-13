@@ -1,5 +1,5 @@
 import { ref, watch } from "../lib/reactivity"
-import { invoke } from "@tauri-apps/api/core"
+import { invoke, isTauri } from "@tauri-apps/api/core"
 
 export type ThemeSetting = "light" | "dark" | "system"
 
@@ -45,6 +45,9 @@ watch(zoomSensitivity, (v) => saveToStorage("zoomSensitivity", v))
 watch(autostart, (v) => saveToStorage("autostart", v))
 watch(showInTray, (v) => {
   saveToStorage("showInTray", v)
+  if (!isTauri()) {
+    return
+  }
   invoke("set_tray_mode", { enabled: v }).catch(() => {
     // not in Tauri context
   })

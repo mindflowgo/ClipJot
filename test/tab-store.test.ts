@@ -370,22 +370,22 @@ describe("Tab Store — copiedSinceLastEdit lifecycle", () => {
 })
 
 describe("EmptyClipboard Component", () => {
-  test("EmptyClipboard.vue exists", () => {
-    expect(existsSync(resolve(componentsDir, "EmptyClipboard.vue"))).toBe(true)
+  test("EmptyClipboard.svelte exists", () => {
+    expect(existsSync(resolve(componentsDir, "EmptyClipboard.svelte"))).toBe(true)
   })
 
-  test("EmptyClipboard.vue shows instruction text", () => {
+  test("EmptyClipboard.svelte shows instruction text", () => {
     const content = readFileSync(
-      resolve(componentsDir, "EmptyClipboard.vue"),
+      resolve(componentsDir, "EmptyClipboard.svelte"),
       "utf-8",
     )
     expect(content).toContain("No image in clipboard")
-    expect(content).toContain("displayShortcut")
+    expect(content).toContain("formatShortcut")
   })
 
-  test("EmptyClipboard.vue uses semantic tokens", () => {
+  test("EmptyClipboard.svelte uses semantic tokens", () => {
     const content = readFileSync(
-      resolve(componentsDir, "EmptyClipboard.vue"),
+      resolve(componentsDir, "EmptyClipboard.svelte"),
       "utf-8",
     )
     expect(content).toContain("var(--text-primary)")
@@ -395,38 +395,38 @@ describe("EmptyClipboard Component", () => {
 })
 
 describe("TabItem Component", () => {
-  test("TabItem.vue exists with correct props", () => {
+  test("TabItem.svelte exists with correct props", () => {
     const content = readFileSync(
-      resolve(componentsDir, "TabItem.vue"),
+      resolve(componentsDir, "TabItem.svelte"),
       "utf-8",
     )
     expect(content).toContain("tab: Tab")
     expect(content).toContain("isActive: boolean")
   })
 
-  test("TabItem.vue handles clipboard and editing tab types", () => {
+  test("TabItem.svelte handles clipboard and editing tab types", () => {
     const content = readFileSync(
-      resolve(componentsDir, "TabItem.vue"),
+      resolve(componentsDir, "TabItem.svelte"),
       "utf-8",
     )
-    expect(content).toContain("tab.type === 'clipboard'")
+    expect(content).toContain('tab.type === "clipboard"')
     expect(content).toContain("copiedSinceLastEdit")
     expect(content).toContain("tab-item--clipboard")
     expect(content).toContain("tab-item--copied")
   })
 
-  test("TabItem.vue emits select event", () => {
+  test("TabItem.svelte emits select event", () => {
     const content = readFileSync(
-      resolve(componentsDir, "TabItem.vue"),
+      resolve(componentsDir, "TabItem.svelte"),
       "utf-8",
     )
-    expect(content).toContain("select: [tabId: string]")
-    expect(content).toContain("emit('select'")
+    expect(content).toContain("select: string")
+    expect(content).toContain('dispatch("select", tab.id)')
   })
 
-  test("TabItem.vue uses semantic tokens", () => {
+  test("TabItem.svelte uses semantic tokens", () => {
     const content = readFileSync(
-      resolve(componentsDir, "TabItem.vue"),
+      resolve(componentsDir, "TabItem.svelte"),
       "utf-8",
     )
     expect(content).toContain("var(--tab-default)")
@@ -436,92 +436,91 @@ describe("TabItem Component", () => {
     expect(content).not.toMatch(/var\(--flexoki-/)
   })
 
-  test("TabItem.vue has close button for editing tabs", () => {
+  test("TabItem.svelte has close button for editing tabs", () => {
     const content = readFileSync(
-      resolve(componentsDir, "TabItem.vue"),
+      resolve(componentsDir, "TabItem.svelte"),
       "utf-8",
     )
     expect(content).toContain("tab-item__close")
-    expect(content).toContain("tab.type === 'editing'")
-    expect(content).toContain('emit("close"')
+    expect(content).toContain('tab.type === "editing"')
+    expect(content).toContain('dispatch("close", tab.id)')
     expect(content).toContain("Close tab")
   })
 
-  test("TabItem.vue emits close event", () => {
+  test("TabItem.svelte emits close event", () => {
     const content = readFileSync(
-      resolve(componentsDir, "TabItem.vue"),
+      resolve(componentsDir, "TabItem.svelte"),
       "utf-8",
     )
-    expect(content).toContain("close: [tabId: string]")
+    expect(content).toContain("close: string")
   })
 
-  test("TabItem.vue supports double-click rename", () => {
+  test("TabItem.svelte supports double-click rename", () => {
     const content = readFileSync(
-      resolve(componentsDir, "TabItem.vue"),
+      resolve(componentsDir, "TabItem.svelte"),
       "utf-8",
     )
-    expect(content).toContain("@dblclick")
+    expect(content).toContain("on:dblclick")
     expect(content).toContain("isRenaming")
     expect(content).toContain("TabNameEditor")
-    expect(content).toContain("rename: [tabId: string, newName: string]")
+    expect(content).toContain("rename: [string, string]")
   })
 
-  test("TabItem.vue close button uses stopPropagation", () => {
+  test("TabItem.svelte close button uses stopPropagation", () => {
     const content = readFileSync(
-      resolve(componentsDir, "TabItem.vue"),
+      resolve(componentsDir, "TabItem.svelte"),
       "utf-8",
     )
     expect(content).toContain("stopPropagation")
   })
 
-  test("TabItem.vue close button hidden on clipboard tabs", () => {
+  test("TabItem.svelte close button hidden on clipboard tabs", () => {
     const content = readFileSync(
-      resolve(componentsDir, "TabItem.vue"),
+      resolve(componentsDir, "TabItem.svelte"),
       "utf-8",
     )
-    // Close button is only rendered for editing tabs via v-if
-    expect(content).toContain('v-if="tab.type === \'editing\'"')
+    expect(content).toContain('{#if tab.type === "editing"}')
   })
 })
 
 describe("TabNameEditor Component", () => {
-  test("TabNameEditor.vue exists", () => {
-    expect(existsSync(resolve(componentsDir, "TabNameEditor.vue"))).toBe(true)
+  test("TabNameEditor.svelte exists", () => {
+    expect(existsSync(resolve(componentsDir, "TabNameEditor.svelte"))).toBe(true)
   })
 
-  test("TabNameEditor.vue has correct props and emits", () => {
+  test("TabNameEditor.svelte has correct props and emits", () => {
     const content = readFileSync(
-      resolve(componentsDir, "TabNameEditor.vue"),
+      resolve(componentsDir, "TabNameEditor.svelte"),
       "utf-8",
     )
     expect(content).toContain("currentName: string")
-    expect(content).toContain("confirm: [name: string]")
-    expect(content).toContain("cancel: []")
+    expect(content).toContain("confirm: string")
+    expect(content).toContain("cancel: void")
   })
 
-  test("TabNameEditor.vue handles Enter, Escape, and blur", () => {
+  test("TabNameEditor.svelte handles Enter, Escape, and blur", () => {
     const content = readFileSync(
-      resolve(componentsDir, "TabNameEditor.vue"),
+      resolve(componentsDir, "TabNameEditor.svelte"),
       "utf-8",
     )
     expect(content).toContain('"Enter"')
     expect(content).toContain('"Escape"')
-    expect(content).toContain("@blur")
+    expect(content).toContain("on:blur")
   })
 
-  test("TabNameEditor.vue auto-selects text on mount", () => {
+  test("TabNameEditor.svelte auto-selects text on mount", () => {
     const content = readFileSync(
-      resolve(componentsDir, "TabNameEditor.vue"),
+      resolve(componentsDir, "TabNameEditor.svelte"),
       "utf-8",
     )
-    expect(content).toContain("onMounted")
+    expect(content).toContain("onMount")
     expect(content).toContain("select()")
-    expect(content).toContain("nextTick")
+    expect(content).toContain("tick")
   })
 
-  test("TabNameEditor.vue uses semantic tokens", () => {
+  test("TabNameEditor.svelte uses semantic tokens", () => {
     const content = readFileSync(
-      resolve(componentsDir, "TabNameEditor.vue"),
+      resolve(componentsDir, "TabNameEditor.svelte"),
       "utf-8",
     )
     expect(content).toContain("var(--surface-elevated)")
@@ -532,15 +531,15 @@ describe("TabNameEditor Component", () => {
 })
 
 describe("CloseWarningDialog Component", () => {
-  test("CloseWarningDialog.vue exists", () => {
-    expect(existsSync(resolve(componentsDir, "CloseWarningDialog.vue"))).toBe(
+  test("CloseWarningDialog.svelte exists", () => {
+    expect(existsSync(resolve(componentsDir, "CloseWarningDialog.svelte"))).toBe(
       true,
     )
   })
 
-  test("CloseWarningDialog.vue has three action buttons", () => {
+  test("CloseWarningDialog.svelte has three action buttons", () => {
     const content = readFileSync(
-      resolve(componentsDir, "CloseWarningDialog.vue"),
+      resolve(componentsDir, "CloseWarningDialog.svelte"),
       "utf-8",
     )
     expect(content).toContain("Copy &amp; Close")
@@ -548,48 +547,48 @@ describe("CloseWarningDialog Component", () => {
     expect(content).toContain("Cancel")
   })
 
-  test("CloseWarningDialog.vue emits correct events", () => {
+  test("CloseWarningDialog.svelte emits correct events", () => {
     const content = readFileSync(
-      resolve(componentsDir, "CloseWarningDialog.vue"),
+      resolve(componentsDir, "CloseWarningDialog.svelte"),
       "utf-8",
     )
-    expect(content).toContain("copyAndClose: []")
-    expect(content).toContain("discard: []")
-    expect(content).toContain("cancel: []")
+    expect(content).toContain("copyAndClose: void")
+    expect(content).toContain("discard: void")
+    expect(content).toContain("cancel: void")
   })
 
-  test("CloseWarningDialog.vue uses Teleport for modal", () => {
+  test("CloseWarningDialog.svelte uses a portal action for modal rendering", () => {
     const content = readFileSync(
-      resolve(componentsDir, "CloseWarningDialog.vue"),
+      resolve(componentsDir, "CloseWarningDialog.svelte"),
       "utf-8",
     )
-    expect(content).toContain('Teleport to="body"')
+    expect(content).toContain("use:portal")
+    expect(content).toContain("document.body")
     expect(content).toContain("dialog-backdrop")
     expect(content).toContain('role="dialog"')
     expect(content).toContain('aria-modal="true"')
   })
 
-  test("CloseWarningDialog.vue backdrop dismisses on click", () => {
+  test("CloseWarningDialog.svelte backdrop dismisses on click", () => {
     const content = readFileSync(
-      resolve(componentsDir, "CloseWarningDialog.vue"),
+      resolve(componentsDir, "CloseWarningDialog.svelte"),
       "utf-8",
     )
-    expect(content).toContain("@click.self")
-    expect(content).toContain("emit('cancel')")
+    expect(content).toContain('on:click|self={() => dispatch("cancel")}')
   })
 
-  test("CloseWarningDialog.vue displays tab name in message", () => {
+  test("CloseWarningDialog.svelte displays tab name in message", () => {
     const content = readFileSync(
-      resolve(componentsDir, "CloseWarningDialog.vue"),
+      resolve(componentsDir, "CloseWarningDialog.svelte"),
       "utf-8",
     )
     expect(content).toContain("tabName: string")
-    expect(content).toContain("{{ tabName }}")
+    expect(content).toContain('"{tabName}"')
   })
 
-  test("CloseWarningDialog.vue uses semantic tokens", () => {
+  test("CloseWarningDialog.svelte uses semantic tokens", () => {
     const content = readFileSync(
-      resolve(componentsDir, "CloseWarningDialog.vue"),
+      resolve(componentsDir, "CloseWarningDialog.svelte"),
       "utf-8",
     )
     expect(content).toContain("var(--overlay-backdrop)")
@@ -601,9 +600,9 @@ describe("CloseWarningDialog Component", () => {
     expect(content).not.toMatch(/var\(--flexoki-/)
   })
 
-  test("CloseWarningDialog.vue primary button has autofocus", () => {
+  test("CloseWarningDialog.svelte primary button has autofocus", () => {
     const content = readFileSync(
-      resolve(componentsDir, "CloseWarningDialog.vue"),
+      resolve(componentsDir, "CloseWarningDialog.svelte"),
       "utf-8",
     )
     expect(content).toContain("autofocus")
@@ -611,9 +610,9 @@ describe("CloseWarningDialog Component", () => {
 })
 
 describe("CanvasViewport Integration", () => {
-  test("CanvasViewport.vue shows EmptyClipboard when no image", () => {
+  test("CanvasViewport.svelte shows EmptyClipboard when no image", () => {
     const content = readFileSync(
-      resolve(componentsDir, "CanvasViewport.vue"),
+      resolve(componentsDir, "CanvasViewport.svelte"),
       "utf-8",
     )
     expect(content).toContain("EmptyClipboard")
@@ -621,17 +620,17 @@ describe("CanvasViewport Integration", () => {
     expect(content).toContain("activeTab")
   })
 
-  test("CanvasViewport.vue uses useTabStore", () => {
+  test("CanvasViewport.svelte uses useTabStore", () => {
     const content = readFileSync(
-      resolve(componentsDir, "CanvasViewport.vue"),
+      resolve(componentsDir, "CanvasViewport.svelte"),
       "utf-8",
     )
     expect(content).toContain("useTabStore")
   })
 
-  test("CanvasViewport.vue displays image with correct attributes", () => {
+  test("CanvasViewport.svelte displays image with correct attributes", () => {
     const content = readFileSync(
-      resolve(componentsDir, "CanvasViewport.vue"),
+      resolve(componentsDir, "CanvasViewport.svelte"),
       "utf-8",
     )
     expect(content).toContain("activeTab.imageUrl")
@@ -640,18 +639,18 @@ describe("CanvasViewport Integration", () => {
     expect(content).toContain('draggable="false"')
   })
 
-  test("CanvasViewport.vue preserves flex: 1 and position: relative", () => {
+  test("CanvasViewport.svelte preserves flex: 1 and position: relative", () => {
     const content = readFileSync(
-      resolve(componentsDir, "CanvasViewport.vue"),
+      resolve(componentsDir, "CanvasViewport.svelte"),
       "utf-8",
     )
     expect(content).toContain("flex: 1")
     expect(content).toContain("position: relative")
   })
 
-  test("CanvasViewport.vue uses semantic tokens only", () => {
+  test("CanvasViewport.svelte uses semantic tokens only", () => {
     const content = readFileSync(
-      resolve(componentsDir, "CanvasViewport.vue"),
+      resolve(componentsDir, "CanvasViewport.svelte"),
       "utf-8",
     )
     expect(content).toContain("var(--surface-canvas)")
@@ -660,73 +659,72 @@ describe("CanvasViewport Integration", () => {
 })
 
 describe("TabBar Integration", () => {
-  test("TabBar.vue renders TabItem components", () => {
+  test("TabBar.svelte renders tabs inline from store state", () => {
     const content = readFileSync(
-      resolve(componentsDir, "TabBar.vue"),
+      resolve(componentsDir, "TabBar.svelte"),
       "utf-8",
     )
-    expect(content).toContain("TabItem")
-    expect(content).toContain("v-for")
+    expect(content).toContain("{#each tabsValue as tab (tab.id)}")
     expect(content).toContain("useTabStore")
   })
 
-  test("TabBar.vue preserves flex-shrink: 0", () => {
+  test("TabBar.svelte preserves flex-shrink: 0", () => {
     const content = readFileSync(
-      resolve(componentsDir, "TabBar.vue"),
+      resolve(componentsDir, "TabBar.svelte"),
       "utf-8",
     )
     expect(content).toContain("flex-shrink: 0")
   })
 
-  test("TabBar.vue wires close event to handleClose", () => {
+  test("TabBar.svelte wires close button clicks to handleClose", () => {
     const content = readFileSync(
-      resolve(componentsDir, "TabBar.vue"),
+      resolve(componentsDir, "TabBar.svelte"),
       "utf-8",
     )
-    expect(content).toContain("@close")
+    expect(content).toContain("void handleClose(tab.id)")
     expect(content).toContain("handleClose")
     expect(content).toContain("closeTab")
   })
 
-  test("TabBar.vue wires rename event to handleRename", () => {
+  test("TabBar.svelte handles inline rename events", () => {
     const content = readFileSync(
-      resolve(componentsDir, "TabBar.vue"),
+      resolve(componentsDir, "TabBar.svelte"),
       "utf-8",
     )
-    expect(content).toContain("@rename")
-    expect(content).toContain("handleRename")
+    expect(content).toContain("startRename(tab)")
+    expect(content).toContain("handleRenameKeydown")
+    expect(content).toContain("handleRenameBlur")
     expect(content).toContain("renameTab")
   })
 
-  test("TabBar.vue includes CloseWarningDialog", () => {
+  test("TabBar.svelte includes inline close warning dialog state", () => {
     const content = readFileSync(
-      resolve(componentsDir, "TabBar.vue"),
+      resolve(componentsDir, "TabBar.svelte"),
       "utf-8",
     )
-    expect(content).toContain("CloseWarningDialog")
+    expect(content).toContain("dialog-backdrop")
     expect(content).toContain("pendingCloseTabId")
     expect(content).toContain("pendingCloseTabName")
   })
 
-  test("TabBar.vue implements close-warning matrix logic", () => {
+  test("TabBar.svelte implements close-warning matrix logic", () => {
     const content = readFileSync(
-      resolve(componentsDir, "TabBar.vue"),
+      resolve(componentsDir, "TabBar.svelte"),
       "utf-8",
     )
-    // Checks copiedSinceLastEdit and isEdited to determine dialog
+    expect(content).toContain("requestCloseTab(tabId)")
+    expect(content).toContain('closeResult === "needs-warning"')
     expect(content).toContain("copiedSinceLastEdit")
-    expect(content).toContain("isEdited")
-    expect(content).toContain("hasUncopiedEdits")
   })
 
-  test("TabBar.vue dialog emits are wired correctly", () => {
+  test("TabBar.svelte dialog buttons are wired correctly", () => {
     const content = readFileSync(
-      resolve(componentsDir, "TabBar.vue"),
+      resolve(componentsDir, "TabBar.svelte"),
       "utf-8",
     )
-    expect(content).toContain("@copy-and-close")
-    expect(content).toContain("@discard")
-    expect(content).toContain("@cancel")
+    expect(content).toContain("on:click={handleDiscard}")
+    expect(content).toContain("on:click={handleCancelClose}")
+    expect(content).toContain("on:click={() => void handleCopyAndClose()}")
     expect(content).toContain("handleCopyAndClose")
     expect(content).toContain("handleDiscard")
     expect(content).toContain("handleCancelClose")

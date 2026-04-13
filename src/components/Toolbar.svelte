@@ -24,7 +24,7 @@
     RefreshCw,
     CopyPlus,
     Settings,
-  } from "lucide-svelte";
+  } from "@lucide/svelte";
 
   interface ToolDef {
     id: ToolId;

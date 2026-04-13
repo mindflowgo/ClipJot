@@ -54,7 +54,7 @@ describe("Toast Notification", () => {
   test("ToastNotification component exists", () => {
     expect(
       existsSync(
-        resolve(__dirname, "../src/components/ToastNotification.vue"),
+        resolve(__dirname, "../src/components/ToastNotification.svelte"),
       ),
     ).toBe(true);
   });
@@ -85,7 +85,7 @@ describe("Toast Notification", () => {
 
   test("toast component uses semantic feedback tokens", () => {
     const component = readFileSync(
-      resolve(__dirname, "../src/components/ToastNotification.vue"),
+      resolve(__dirname, "../src/components/ToastNotification.svelte"),
       "utf-8",
     );
     expect(component).toContain("--feedback-success");
@@ -95,7 +95,7 @@ describe("Toast Notification", () => {
 
   test("toast component does not use Flexoki primitives directly", () => {
     const component = readFileSync(
-      resolve(__dirname, "../src/components/ToastNotification.vue"),
+      resolve(__dirname, "../src/components/ToastNotification.svelte"),
       "utf-8",
     );
     expect(component).not.toMatch(/var\(--flexoki-/);
@@ -103,7 +103,7 @@ describe("Toast Notification", () => {
 
   test("toast has accessibility attributes", () => {
     const component = readFileSync(
-      resolve(__dirname, "../src/components/ToastNotification.vue"),
+      resolve(__dirname, "../src/components/ToastNotification.svelte"),
       "utf-8",
     );
     expect(component).toContain('role="alert"');
@@ -112,7 +112,7 @@ describe("Toast Notification", () => {
 
   test("toast uses dismiss emit for cleanup", () => {
     const component = readFileSync(
-      resolve(__dirname, "../src/components/ToastNotification.vue"),
+      resolve(__dirname, "../src/components/ToastNotification.svelte"),
       "utf-8",
     );
     expect(component).toContain("dismiss");

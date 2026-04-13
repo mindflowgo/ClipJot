@@ -7,7 +7,7 @@ import { createViewportContext } from "../src/composables/useZoom"
 const componentsDir = resolve(__dirname, "../src/components")
 
 const viewportFile = readFileSync(
-  resolve(componentsDir, "CanvasViewport.vue"),
+  resolve(componentsDir, "CanvasViewport.svelte"),
   "utf-8",
 )
 
@@ -21,7 +21,9 @@ describe("Zoom UI — Viewport Context Integration", () => {
   })
 
   test("CanvasViewport creates a viewport context", () => {
-    expect(viewportFile).toContain("createViewportContext(imageWidth, imageHeight)")
+    expect(viewportFile).toContain(
+      "createViewportContext(imageWidthRef, imageHeightRef)",
+    )
   })
 
   test("CanvasViewport delegates screenToImage to viewport context", () => {
@@ -33,7 +35,8 @@ describe("Zoom UI — Viewport Context Integration", () => {
 
 describe("Zoom UI — Transform Style", () => {
   test("layers div binds transform from viewport context", () => {
-    expect(viewportFile).toContain("viewport.transformStyle.value")
+    expect(viewportFile).toContain("style:transform={viewportTransformStyle}")
+    expect(viewportFile).toContain("viewport.transformStyle.subscribe")
   })
 
   test("layers div uses transform-origin: 0 0", () => {
@@ -48,26 +51,28 @@ describe("Zoom UI — Transform Style", () => {
 // ─── Scroll-wheel zoom ────────────────────────────────────────────────────
 
 describe("Zoom UI — Wheel Zoom", () => {
-  test("CanvasViewport has @wheel handler", () => {
-    expect(viewportFile).toContain("@wheel=")
+  test("CanvasViewport has onwheel handler", () => {
+    expect(viewportFile).toContain("onwheel={onWheel}")
   })
 
   test("wheel handler checks for metaKey or ctrlKey", () => {
-    expect(viewportFile).toContain("e.metaKey")
-    expect(viewportFile).toContain("e.ctrlKey")
+    expect(viewportFile).toContain("event.metaKey")
+    expect(viewportFile).toContain("event.ctrlKey")
   })
 
   test("wheel handler calls setZoom", () => {
-    expect(viewportFile).toContain("viewport.setZoom(newScale)")
+    expect(viewportFile).toContain(
+      "viewport.setZoom(viewport.scale.value * factor)",
+    )
   })
 
   test("wheel handler adjusts pan to zoom toward cursor", () => {
     // After zoom, pan is recalculated to keep cursor-point stable
     expect(viewportFile).toContain(
-      "viewport.panX.value = cursorX - imgPt.x * viewport.scale.value",
+      "viewport.panX.value = cursorX - imagePoint.x * viewport.scale.value",
     )
     expect(viewportFile).toContain(
-      "viewport.panY.value = cursorY - imgPt.y * viewport.scale.value",
+      "viewport.panY.value = cursorY - imagePoint.y * viewport.scale.value",
     )
   })
 })
@@ -76,13 +81,13 @@ describe("Zoom UI — Wheel Zoom", () => {
 
 describe("Zoom UI — Middle-Mouse Pan", () => {
   test("CanvasViewport has pointer event handlers", () => {
-    expect(viewportFile).toContain("@pointerdown=")
-    expect(viewportFile).toContain("@pointermove=")
-    expect(viewportFile).toContain("@pointerup=")
+    expect(viewportFile).toContain("onpointerdown={onViewportPointerDown}")
+    expect(viewportFile).toContain("onpointermove={onViewportPointerMove}")
+    expect(viewportFile).toContain("onpointerup={onViewportPointerUp}")
   })
 
   test("pointerdown handler checks for middle button", () => {
-    expect(viewportFile).toContain("e.button !== 1")
+    expect(viewportFile).toContain("event.button !== 1")
   })
 
   test("pan handler captures pointer", () => {
@@ -103,12 +108,12 @@ describe("Zoom UI — Fit To Window", () => {
   })
 
   test("CanvasViewport watches activeTab imageUrl to re-fit", () => {
-    expect(viewportFile).toContain("activeTab.value?.imageUrl")
+    expect(viewportFile).toContain("const imageUrl = $activeTab?.imageUrl")
     expect(viewportFile).toContain("callFitToWindow")
   })
 
   test("CanvasViewport disconnects ResizeObserver on unmount", () => {
-    expect(viewportFile).toContain("resizeObserver?.disconnect()")
+    expect(viewportFile).toContain("resizeObserver.disconnect()")
   })
 })
 

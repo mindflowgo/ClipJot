@@ -2,6 +2,10 @@
   import { createEventDispatcher, onMount, onDestroy, tick } from "svelte";
   import type { TextAnnotation } from "../types/annotations";
   import { sanitizeHtml } from "../composables/useTextEditing";
+  import {
+    disableNativeSelection,
+    restoreNativeSelection,
+  } from "../lib/selectionGuard";
 
   const { annotation, viewportScale } = $props<{
     annotation: TextAnnotation;
@@ -200,6 +204,7 @@
   function onHandlePointerDown(e: PointerEvent, handle: "ml" | "mr"): void {
     e.preventDefault();
     e.stopPropagation();
+    disableNativeSelection();
     isResizing = true;
     dragHandle = handle;
     dragStartX = e.clientX;
@@ -211,9 +216,11 @@
     target.setPointerCapture(e.pointerId);
     target.addEventListener("pointermove", onHandlePointerMove);
     target.addEventListener("pointerup", onHandlePointerUp);
+    target.addEventListener("pointercancel", onHandlePointerUp);
   }
 
   function onHandlePointerMove(e: PointerEvent): void {
+    e.preventDefault();
     // Convert screen-pixel delta to image-coordinate delta
     const delta = (e.clientX - dragStartX) / viewportScale;
     let newWidth: number;
@@ -233,15 +240,20 @@
     const target = e.currentTarget as HTMLElement;
     target.removeEventListener("pointermove", onHandlePointerMove);
     target.removeEventListener("pointerup", onHandlePointerUp);
-    target.releasePointerCapture(e.pointerId);
+    target.removeEventListener("pointercancel", onHandlePointerUp);
+    if (target.hasPointerCapture(e.pointerId)) {
+      target.releasePointerCapture(e.pointerId);
+    }
     dragHandle = null;
     isResizing = false;
+    restoreNativeSelection();
     // Re-focus the editor after handle drag
     editorRef?.focus();
   }
 
   // Cleanup: commit on unmount if still focused
   onDestroy(() => {
+    restoreNativeSelection();
     if (editorRef && document.activeElement === editorRef) {
       onBlur();
     }

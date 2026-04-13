@@ -391,21 +391,21 @@ describe("createFreehandStrokeCommand runtime behavior", () => {
 // ─── FreehandCanvas Component ────────────────────────────────────────────────
 
 describe("FreehandCanvas Component", () => {
-  test("FreehandCanvas.vue exists", () => {
-    expect(existsSync(resolve(componentsDir, "FreehandCanvas.vue"))).toBe(true)
+  test("FreehandCanvas.svelte exists", () => {
+    expect(existsSync(resolve(componentsDir, "FreehandCanvas.svelte"))).toBe(true)
   })
 
-  test("FreehandCanvas.vue uses script setup with TypeScript", () => {
+  test("FreehandCanvas.svelte uses a TypeScript script block", () => {
     const content = readFileSync(
-      resolve(componentsDir, "FreehandCanvas.vue"),
+      resolve(componentsDir, "FreehandCanvas.svelte"),
       "utf-8",
     )
-    expect(content).toContain('<script setup lang="ts">')
+    expect(content).toContain('<script lang="ts">')
   })
 
-  test("FreehandCanvas.vue accepts correct props", () => {
+  test("FreehandCanvas.svelte accepts correct props", () => {
     const content = readFileSync(
-      resolve(componentsDir, "FreehandCanvas.vue"),
+      resolve(componentsDir, "FreehandCanvas.svelte"),
       "utf-8",
     )
     expect(content).toContain("drawingState: DrawingState")
@@ -415,21 +415,21 @@ describe("FreehandCanvas Component", () => {
     expect(content).toContain("screenToImage")
   })
 
-  test("FreehandCanvas.vue sets canvas buffer to image dimensions (B1)", () => {
+  test("FreehandCanvas.svelte sets canvas buffer to image dimensions (B1)", () => {
     const content = readFileSync(
-      resolve(componentsDir, "FreehandCanvas.vue"),
+      resolve(componentsDir, "FreehandCanvas.svelte"),
       "utf-8",
     )
-    expect(content).toContain("canvas.width = props.imageWidth")
-    expect(content).toContain("canvas.height = props.imageHeight")
+    expect(content).toContain("canvasRef.width = imageWidth")
+    expect(content).toContain("canvasRef.height = imageHeight")
     // Should NOT multiply by devicePixelRatio in actual code (comments OK)
     expect(content).not.toContain("* devicePixelRatio")
     expect(content).not.toContain("*devicePixelRatio")
   })
 
-  test("FreehandCanvas.vue uses O(1) live stroke rendering (B4)", () => {
+  test("FreehandCanvas.svelte uses O(1) live stroke rendering (B4)", () => {
     const content = readFileSync(
-      resolve(componentsDir, "FreehandCanvas.vue"),
+      resolve(componentsDir, "FreehandCanvas.svelte"),
       "utf-8",
     )
     expect(content).toContain("snapshotCanvas")
@@ -437,59 +437,59 @@ describe("FreehandCanvas Component", () => {
     expect(content).toContain("hasSnapshot")
   })
 
-  test("FreehandCanvas.vue uses getCoalescedEvents (B5)", () => {
+  test("FreehandCanvas.svelte uses getCoalescedEvents (B5)", () => {
     const content = readFileSync(
-      resolve(componentsDir, "FreehandCanvas.vue"),
+      resolve(componentsDir, "FreehandCanvas.svelte"),
       "utf-8",
     )
     expect(content).toContain("getCoalescedEvents")
   })
 
-  test("FreehandCanvas.vue batches rendering via requestAnimationFrame", () => {
+  test("FreehandCanvas.svelte batches rendering via requestAnimationFrame", () => {
     const content = readFileSync(
-      resolve(componentsDir, "FreehandCanvas.vue"),
+      resolve(componentsDir, "FreehandCanvas.svelte"),
       "utf-8",
     )
     expect(content).toContain("requestAnimationFrame")
     expect(content).toContain("cancelAnimationFrame")
   })
 
-  test("FreehandCanvas.vue captures pointer on pointerdown", () => {
+  test("FreehandCanvas.svelte captures pointer on pointerdown", () => {
     const content = readFileSync(
-      resolve(componentsDir, "FreehandCanvas.vue"),
+      resolve(componentsDir, "FreehandCanvas.svelte"),
       "utf-8",
     )
     expect(content).toContain("setPointerCapture")
   })
 
-  test("FreehandCanvas.vue uses touch-action: none", () => {
+  test("FreehandCanvas.svelte uses touch-action: none", () => {
     const content = readFileSync(
-      resolve(componentsDir, "FreehandCanvas.vue"),
+      resolve(componentsDir, "FreehandCanvas.svelte"),
       "utf-8",
     )
     expect(content).toContain("touch-action: none")
   })
 
-  test("FreehandCanvas.vue only draws on left click", () => {
+  test("FreehandCanvas.svelte only draws on left click", () => {
     const content = readFileSync(
-      resolve(componentsDir, "FreehandCanvas.vue"),
+      resolve(componentsDir, "FreehandCanvas.svelte"),
       "utf-8",
     )
     expect(content).toContain("e.button !== 0")
   })
 
-  test("FreehandCanvas.vue creates FreehandStrokeCommand on pointerup", () => {
+  test("FreehandCanvas.svelte creates FreehandStrokeCommand on pointerup", () => {
     const content = readFileSync(
-      resolve(componentsDir, "FreehandCanvas.vue"),
+      resolve(componentsDir, "FreehandCanvas.svelte"),
       "utf-8",
     )
     expect(content).toContain("createFreehandStrokeCommand")
     expect(content).toContain("undoRedoPush")
   })
 
-  test("FreehandCanvas.vue discards strokes shorter than 2 points", () => {
+  test("FreehandCanvas.svelte discards strokes shorter than 2 points", () => {
     const content = readFileSync(
-      resolve(componentsDir, "FreehandCanvas.vue"),
+      resolve(componentsDir, "FreehandCanvas.svelte"),
       "utf-8",
     )
     expect(content).toContain("currentPoints.length < 2")
@@ -499,31 +499,33 @@ describe("FreehandCanvas Component", () => {
 // ─── CanvasViewport Integration ──────────────────────────────────────────────
 
 describe("CanvasViewport FreehandCanvas Integration", () => {
-  test("CanvasViewport.vue imports FreehandCanvas", () => {
+  test("CanvasViewport.svelte imports FreehandCanvas", () => {
     const content = readFileSync(
-      resolve(componentsDir, "CanvasViewport.vue"),
+      resolve(componentsDir, "CanvasViewport.svelte"),
       "utf-8",
     )
     expect(content).toContain("import FreehandCanvas")
-    expect(content).toContain("FreehandCanvas.vue")
+    expect(content).toContain("FreehandCanvas.svelte")
   })
 
-  test("CanvasViewport.vue renders FreehandCanvas with correct props", () => {
+  test("CanvasViewport.svelte renders FreehandCanvas with correct props", () => {
     const content = readFileSync(
-      resolve(componentsDir, "CanvasViewport.vue"),
+      resolve(componentsDir, "CanvasViewport.svelte"),
       "utf-8",
     )
     expect(content).toContain("<FreehandCanvas")
-    expect(content).toContain(":drawing-state")
-    expect(content).toContain(":image-width")
-    expect(content).toContain(":image-height")
-    expect(content).toContain(":undo-redo-push")
-    expect(content).toContain(":screen-to-image")
+    expect(content).toContain("drawingState={$activeTab.drawingState}")
+    expect(content).toContain("imageWidth={$activeTab.imageWidth}")
+    expect(content).toContain("imageHeight={$activeTab.imageHeight}")
+    expect(content).toContain(
+      "undoRedoPush={(command) => $activeTab!.undoRedo.push(command)}",
+    )
+    expect(content).toContain("{screenToImage}")
   })
 
-  test("CanvasViewport.vue defines screenToImage function", () => {
+  test("CanvasViewport.svelte defines screenToImage function", () => {
     const content = readFileSync(
-      resolve(componentsDir, "CanvasViewport.vue"),
+      resolve(componentsDir, "CanvasViewport.svelte"),
       "utf-8",
     )
     expect(content).toContain("function screenToImage")
@@ -575,35 +577,37 @@ describe("Tab DrawingState Integration", () => {
 // ─── FreehandCanvas Tool Store Integration ───────────────────────────────────
 
 describe("FreehandCanvas Tool Store Integration", () => {
-  test("FreehandCanvas.vue imports useToolStore and getToolSettings", () => {
+  test("FreehandCanvas.svelte imports useToolStore and getToolSettings", () => {
     const content = readFileSync(
-      resolve(componentsDir, "FreehandCanvas.vue"),
+      resolve(componentsDir, "FreehandCanvas.svelte"),
       "utf-8",
     )
     expect(content).toContain("useToolStore")
     expect(content).toContain("getToolSettings")
   })
 
-  test("FreehandCanvas.vue captures tool settings at pointerdown", () => {
+  test("FreehandCanvas.svelte captures tool settings at pointerdown", () => {
     const content = readFileSync(
-      resolve(componentsDir, "FreehandCanvas.vue"),
+      resolve(componentsDir, "FreehandCanvas.svelte"),
       "utf-8",
     )
-    expect(content).toContain("strokeSettings = getToolSettings(activeTool.value)")
+    expect(content).toContain(
+      "strokeSettings = getToolSettings(activeToolValue)",
+    )
   })
 
-  test("FreehandCanvas.vue sets destination-out for eraser", () => {
+  test("FreehandCanvas.svelte sets destination-out for eraser", () => {
     const content = readFileSync(
-      resolve(componentsDir, "FreehandCanvas.vue"),
+      resolve(componentsDir, "FreehandCanvas.svelte"),
       "utf-8",
     )
     expect(content).toContain('"destination-out"')
     expect(content).toContain('"eraser"')
   })
 
-  test("FreehandCanvas.vue uses strokeSettings for live rendering", () => {
+  test("FreehandCanvas.svelte uses strokeSettings for live rendering", () => {
     const content = readFileSync(
-      resolve(componentsDir, "FreehandCanvas.vue"),
+      resolve(componentsDir, "FreehandCanvas.svelte"),
       "utf-8",
     )
     expect(content).toContain("strokeSettings.strokeOptions")
@@ -612,9 +616,9 @@ describe("FreehandCanvas Tool Store Integration", () => {
     expect(content).toContain("strokeCompositeOp")
   })
 
-  test("FreehandCanvas.vue uses strokeSettings for committed stroke", () => {
+  test("FreehandCanvas.svelte uses strokeSettings for committed stroke", () => {
     const content = readFileSync(
-      resolve(componentsDir, "FreehandCanvas.vue"),
+      resolve(componentsDir, "FreehandCanvas.svelte"),
       "utf-8",
     )
     expect(content).toContain("options: { ...strokeSettings.strokeOptions }")
@@ -623,9 +627,9 @@ describe("FreehandCanvas Tool Store Integration", () => {
     expect(content).toContain("compositeOperation: strokeCompositeOp")
   })
 
-  test("FreehandCanvas.vue does not reference PEN_DEFAULTS", () => {
+  test("FreehandCanvas.svelte does not reference PEN_DEFAULTS", () => {
     const content = readFileSync(
-      resolve(componentsDir, "FreehandCanvas.vue"),
+      resolve(componentsDir, "FreehandCanvas.svelte"),
       "utf-8",
     )
     expect(content).not.toContain("PEN_DEFAULTS")

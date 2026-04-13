@@ -3,6 +3,7 @@ import { useGlobalHotkey } from "../../composables/useGlobalHotkey";
 import { useKeyboard } from "../../composables/useKeyboard";
 import { readClipboardImage } from "../../composables/useClipboard";
 import { useTabStore } from "../../composables/useTabStore";
+import { isTauri } from "@tauri-apps/api/core";
 
 let initialized = false;
 
@@ -38,16 +39,20 @@ export async function initializeApp(): Promise<() => void> {
   const { registerHotkey, unregisterHotkey } = useGlobalHotkey();
   const hotkey = settings.hotkey.value;
 
-  const registered = await registerHotkey(hotkey);
-  if (!registered) {
-    console.warn("Global hotkey registration failed — shortcut may be in use");
-  }
+  if (isTauri()) {
+    const registered = await registerHotkey(hotkey);
+    if (!registered) {
+      console.warn("Global hotkey registration failed — shortcut may be in use");
+    }
 
-  void loadClipboardWithRetry();
+    void loadClipboardWithRetry();
+  }
 
   return () => {
     keyboard.destroy();
     initialized = false;
-    void unregisterHotkey(hotkey);
+    if (isTauri()) {
+      void unregisterHotkey(hotkey);
+    }
   };
 }

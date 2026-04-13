@@ -3,6 +3,7 @@ import {
   unregister,
   isRegistered,
 } from "@tauri-apps/plugin-global-shortcut"
+import { isTauri } from "@tauri-apps/api/core"
 import { getCurrentWindow } from "@tauri-apps/api/window"
 import { readClipboardImage } from "./useClipboard"
 import { useTabStore } from "./useTabStore"
@@ -13,6 +14,10 @@ export function useGlobalHotkey() {
   async function registerHotkey(
     shortcut = DEFAULT_SHORTCUT,
   ): Promise<boolean> {
+    if (!isTauri()) {
+      return false
+    }
+
     try {
       await register(shortcut, async (event) => {
         if (event.state !== "Pressed") return
@@ -43,6 +48,10 @@ export function useGlobalHotkey() {
   async function unregisterHotkey(
     shortcut = DEFAULT_SHORTCUT,
   ): Promise<void> {
+    if (!isTauri()) {
+      return
+    }
+
     try {
       if (await isRegistered(shortcut)) {
         await unregister(shortcut)

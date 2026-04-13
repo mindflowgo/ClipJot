@@ -263,7 +263,7 @@ export function serializeAnnotationsToSvg(
         const px = -uy
         const py = ux
 
-        // Arrowhead dimensions (mirror ArrowAnnotation.vue)
+        // Arrowhead dimensions (mirror ArrowAnnotation.svelte)
         const sw = a.strokeWidth
         const ahLength = Math.max(16, 10 + sw * 3)
         const ahWidth = Math.max(10, 6 + sw * 2)

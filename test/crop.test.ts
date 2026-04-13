@@ -193,7 +193,7 @@ describe("CropCommand integrates with undo/redo", () => {
 })
 
 describe("TrimOverlay removed", () => {
-  test("TrimOverlay.vue does not exist", () => {
-    expect(existsSync(resolve(__dirname, "../src/components/TrimOverlay.vue"))).toBe(false)
+  test("TrimOverlay.svelte does not exist", () => {
+    expect(existsSync(resolve(__dirname, "../src/components/TrimOverlay.svelte"))).toBe(false)
   })
 })

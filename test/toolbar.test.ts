@@ -9,19 +9,19 @@ function readComponent(name: string): string {
 }
 
 describe("Toolbar Components", () => {
-  test("ToolButton.vue exists", () => {
-    expect(existsSync(resolve(componentsDir, "ToolButton.vue"))).toBe(true);
+  test("ToolButton.svelte exists", () => {
+    expect(existsSync(resolve(componentsDir, "ToolButton.svelte"))).toBe(true);
   });
 
-  test("ActionButton.vue exists", () => {
-    expect(existsSync(resolve(componentsDir, "ActionButton.vue"))).toBe(true);
+  test("ActionButton.svelte exists", () => {
+    expect(existsSync(resolve(componentsDir, "ActionButton.svelte"))).toBe(true);
   });
 });
 
 describe("Toolbar", () => {
-  const toolbar = readComponent("Toolbar.vue");
+  const toolbar = readComponent("Toolbar.svelte");
 
-  test("imports all 12 tool icons from lucide-vue-next", () => {
+  test("imports tool icons from @lucide/svelte", () => {
     const expectedIcons = [
       "MousePointer2",
       "Pen",
@@ -35,7 +35,9 @@ describe("Toolbar", () => {
       "Hash",
       "Type",
       "ShieldOff",
+      "Crop",
     ];
+    expect(toolbar).toContain('@lucide/svelte');
     for (const icon of expectedIcons) {
       expect(toolbar).toContain(icon);
     }
@@ -75,17 +77,19 @@ describe("Toolbar", () => {
     }
   });
 
-  test("emits toolbar action events", () => {
-    const events = [
-      "undo",
-      "redo",
-      "copy",
-      "save",
-      "refresh",
-      "duplicate",
+  test("passes toolbar actions as callback props", () => {
+    const actions = [
+      ["onUndo", "onClick={onUndo}"],
+      ["onRedo", "onClick={onRedo}"],
+      ["onCopy", "onClick={onCopy}"],
+      ["onSave", "onClick={onSave}"],
+      ["onRefresh", "onClick={onRefresh}"],
+      ["onDuplicate", "onClick={onDuplicate}"],
+      ["onSettings", "onClick={onSettings}"],
     ];
-    for (const event of events) {
-      expect(toolbar).toContain(`emit('${event}')`);
+    for (const [propName, binding] of actions) {
+      expect(toolbar).toContain(propName);
+      expect(toolbar).toContain(binding);
     }
   });
 
@@ -95,9 +99,8 @@ describe("Toolbar", () => {
     expect(toolbar).toContain("setTool");
   });
 
-  test("active tool gets distinct visual class", () => {
-    expect(toolbar).toContain("activeTool === asTool(tool).id");
-    expect(toolbar).toContain("is-active");
+  test("passes active tool state to ToolButton", () => {
+    expect(toolbar).toContain("isActive={$activeTool === asTool(tool).id}");
   });
 
   test("has toolbar ARIA role and labels", () => {
@@ -121,17 +124,18 @@ describe("Toolbar", () => {
 });
 
 describe("ToolButton", () => {
-  const toolButton = readComponent("ToolButton.vue");
+  const toolButton = readComponent("ToolButton.svelte");
 
   test("accepts toolId, icon, label, isActive props", () => {
     expect(toolButton).toContain("toolId: ToolId");
-    expect(toolButton).toContain("icon: Component");
+    expect(toolButton).toContain("icon: any");
     expect(toolButton).toContain("label: string");
     expect(toolButton).toContain("isActive: boolean");
   });
 
-  test("emits select event with toolId", () => {
-    expect(toolButton).toContain("select: [toolId: ToolId]");
+  test("calls onSelect with toolId", () => {
+    expect(toolButton).toContain("onSelect?: (toolId: ToolId) => void");
+    expect(toolButton).toContain("onSelect?.(toolId)");
   });
 
   test("has aria-label and aria-pressed attributes", () => {
@@ -145,7 +149,7 @@ describe("ToolButton", () => {
   });
 
   test("renders icon at 18px size", () => {
-    expect(toolButton).toContain(':size="18"');
+    expect(toolButton).toContain("size={18}");
   });
 
   test("button is 32x32", () => {
@@ -161,16 +165,17 @@ describe("ToolButton", () => {
 });
 
 describe("ActionButton", () => {
-  const actionButton = readComponent("ActionButton.vue");
+  const actionButton = readComponent("ActionButton.svelte");
 
   test("accepts icon, label, disabled props", () => {
-    expect(actionButton).toContain("icon: Component");
+    expect(actionButton).toContain("icon: any");
     expect(actionButton).toContain("label: string");
     expect(actionButton).toContain("disabled?: boolean");
+    expect(actionButton).toContain("onClick?: () => void");
   });
 
-  test("emits click event", () => {
-    expect(actionButton).toContain("click: []");
+  test("binds onclick to callback prop", () => {
+    expect(actionButton).toContain("onclick={onClick}");
   });
 
   test("has aria-label attribute", () => {
@@ -183,7 +188,7 @@ describe("ActionButton", () => {
   });
 
   test("renders icon at 18px size", () => {
-    expect(actionButton).toContain(':size="18"');
+    expect(actionButton).toContain("size={18}");
   });
 
   test("button is 32x32", () => {

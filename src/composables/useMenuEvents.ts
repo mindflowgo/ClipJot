@@ -1,3 +1,4 @@
+import { isTauri } from "@tauri-apps/api/core"
 import { listen } from "@tauri-apps/api/event"
 import { useToolStore } from "./useToolStore"
 import { useSettings } from "./useSettings"
@@ -48,12 +49,16 @@ export interface MenuEventHandlers {
  * Listen for menu events emitted from the Rust native menu bar
  * and dispatch to appropriate handler functions.
  *
- * Call this once during app initialization (e.g., in App.vue setup).
+ * Call this once during app initialization (e.g., in AppShell.svelte setup).
  * Returns an unlisten function for cleanup.
  */
 export async function useMenuEvents(
   handlers: MenuEventHandlers,
 ): Promise<() => void> {
+  if (!isTauri()) {
+    return () => {}
+  }
+
   const { setTool } = useToolStore()
   const { theme, setTheme } = useSettings()
 

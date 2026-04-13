@@ -6,11 +6,11 @@ const componentsDir = resolve(__dirname, "../src/components");
 
 describe("App Shell Structure", () => {
   const requiredComponents = [
-    "AppShell.vue",
-    "TabBar.vue",
-    "Toolbar.vue",
-    "SubToolbar.vue",
-    "CanvasViewport.vue",
+    "AppShell.svelte",
+    "TabBar.svelte",
+    "Toolbar.svelte",
+    "SubToolbar.svelte",
+    "CanvasViewport.svelte",
   ];
 
   for (const component of requiredComponents) {
@@ -21,7 +21,7 @@ describe("App Shell Structure", () => {
 
   test("AppShell imports all child components", () => {
     const content = readFileSync(
-      resolve(componentsDir, "AppShell.vue"),
+      resolve(componentsDir, "AppShell.svelte"),
       "utf-8",
     );
     expect(content).toContain("TabBar");
@@ -32,7 +32,7 @@ describe("App Shell Structure", () => {
 
   test("AppShell uses flexbox column layout", () => {
     const content = readFileSync(
-      resolve(componentsDir, "AppShell.vue"),
+      resolve(componentsDir, "AppShell.svelte"),
       "utf-8",
     );
     expect(content).toContain("flex-direction: column");
@@ -41,7 +41,7 @@ describe("App Shell Structure", () => {
 
   test("CanvasViewport fills remaining space", () => {
     const content = readFileSync(
-      resolve(componentsDir, "CanvasViewport.vue"),
+      resolve(componentsDir, "CanvasViewport.svelte"),
       "utf-8",
     );
     expect(content).toContain("flex: 1");
@@ -50,11 +50,11 @@ describe("App Shell Structure", () => {
 
   test("TabBar and Toolbar do not shrink", () => {
     const tabBar = readFileSync(
-      resolve(componentsDir, "TabBar.vue"),
+      resolve(componentsDir, "TabBar.svelte"),
       "utf-8",
     );
     const toolbar = readFileSync(
-      resolve(componentsDir, "Toolbar.vue"),
+      resolve(componentsDir, "Toolbar.svelte"),
       "utf-8",
     );
     expect(tabBar).toContain("flex-shrink: 0");
@@ -72,8 +72,11 @@ describe("App Shell Structure", () => {
     }
   });
 
-  test("App.vue uses AppShell", () => {
-    const app = readFileSync(resolve(__dirname, "../src/App.vue"), "utf-8");
+  test("SvelteKit page route uses AppShell", () => {
+    const app = readFileSync(
+      resolve(__dirname, "../src/routes/+page.svelte"),
+      "utf-8",
+    );
     expect(app).toContain("AppShell");
   });
 });

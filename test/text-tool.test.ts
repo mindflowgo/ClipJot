@@ -156,12 +156,12 @@ describe("HTML sanitization", () => {
 // ── Text annotation component structure ────────────────────────────────────
 
 describe("TextAnnotation component", () => {
-  test("TextAnnotation.vue exists", () => {
+  test("TextAnnotation.svelte exists", () => {
     expect(
       existsSync(
         resolve(
           __dirname,
-          "../src/components/annotations/TextAnnotation.vue",
+          "../src/components/annotations/TextAnnotation.svelte",
         ),
       ),
     ).toBe(true)
@@ -171,30 +171,31 @@ describe("TextAnnotation component", () => {
     const source = readFileSync(
       resolve(
         __dirname,
-        "../src/components/annotations/TextAnnotation.vue",
+        "../src/components/annotations/TextAnnotation.svelte",
       ),
       "utf-8",
     )
     expect(source).toContain("foreignObject")
-    expect(source).toContain("v-html")
+    expect(source).toContain("{@html annotation.htmlContent}")
   })
 
-  test("component emits start-editing event", () => {
+  test("component forwards start-editing through callback prop", () => {
     const source = readFileSync(
       resolve(
         __dirname,
-        "../src/components/annotations/TextAnnotation.vue",
+        "../src/components/annotations/TextAnnotation.svelte",
       ),
       "utf-8",
     )
-    expect(source).toContain('"start-editing"')
+    expect(source).toContain("onStartEditing?: (id: string) => void")
+    expect(source).toContain("onStartEditing?.(annotation.id)")
   })
 
   test("component has isEditing prop", () => {
     const source = readFileSync(
       resolve(
         __dirname,
-        "../src/components/annotations/TextAnnotation.vue",
+        "../src/components/annotations/TextAnnotation.svelte",
       ),
       "utf-8",
     )
@@ -205,7 +206,7 @@ describe("TextAnnotation component", () => {
     const source = readFileSync(
       resolve(
         __dirname,
-        "../src/components/annotations/TextAnnotation.vue",
+        "../src/components/annotations/TextAnnotation.svelte",
       ),
       "utf-8",
     )
@@ -216,15 +217,15 @@ describe("TextAnnotation component", () => {
 // ── Text editor overlay ────────────────────────────────────────────────────
 
 describe("TextEditor overlay", () => {
-  test("TextEditor.vue exists", () => {
+  test("TextEditor.svelte exists", () => {
     expect(
-      existsSync(resolve(__dirname, "../src/components/TextEditor.vue")),
+      existsSync(resolve(__dirname, "../src/components/TextEditor.svelte")),
     ).toBe(true)
   })
 
   test("uses contenteditable div", () => {
     const source = readFileSync(
-      resolve(__dirname, "../src/components/TextEditor.vue"),
+      resolve(__dirname, "../src/components/TextEditor.svelte"),
       "utf-8",
     )
     expect(source).toContain('contenteditable="true"')
@@ -232,7 +233,7 @@ describe("TextEditor overlay", () => {
 
   test("supports bold/italic/underline via execCommand", () => {
     const source = readFileSync(
-      resolve(__dirname, "../src/components/TextEditor.vue"),
+      resolve(__dirname, "../src/components/TextEditor.svelte"),
       "utf-8",
     )
     expect(source).toContain('execCommand("bold")')
@@ -242,7 +243,7 @@ describe("TextEditor overlay", () => {
 
   test("intercepts paste events and sanitizes HTML", () => {
     const source = readFileSync(
-      resolve(__dirname, "../src/components/TextEditor.vue"),
+      resolve(__dirname, "../src/components/TextEditor.svelte"),
       "utf-8",
     )
     expect(source).toContain("onPaste")
@@ -252,23 +253,23 @@ describe("TextEditor overlay", () => {
 
   test("emits delete on blur with empty content", () => {
     const source = readFileSync(
-      resolve(__dirname, "../src/components/TextEditor.vue"),
+      resolve(__dirname, "../src/components/TextEditor.svelte"),
       "utf-8",
     )
-    expect(source).toContain('emit("delete"')
+    expect(source).toContain('dispatch("delete"')
   })
 
   test("emits commit on blur with content", () => {
     const source = readFileSync(
-      resolve(__dirname, "../src/components/TextEditor.vue"),
+      resolve(__dirname, "../src/components/TextEditor.svelte"),
       "utf-8",
     )
-    expect(source).toContain('emit("commit"')
+    expect(source).toContain('dispatch("commit"')
   })
 
   test("has z-index 50 for overlay positioning", () => {
     const source = readFileSync(
-      resolve(__dirname, "../src/components/TextEditor.vue"),
+      resolve(__dirname, "../src/components/TextEditor.svelte"),
       "utf-8",
     )
     expect(source).toContain("z-index: 50")
@@ -276,7 +277,7 @@ describe("TextEditor overlay", () => {
 
   test("positioned absolutely to match annotation coords", () => {
     const source = readFileSync(
-      resolve(__dirname, "../src/components/TextEditor.vue"),
+      resolve(__dirname, "../src/components/TextEditor.svelte"),
       "utf-8",
     )
     expect(source).toContain("position: absolute")
@@ -378,26 +379,26 @@ describe("empty text annotation deletion", () => {
 describe("SvgAnnotationLayer text integration", () => {
   test("SvgAnnotationLayer imports TextAnnotation component", () => {
     const source = readFileSync(
-      resolve(__dirname, "../src/components/SvgAnnotationLayer.vue"),
+      resolve(__dirname, "../src/components/SvgAnnotationLayer.svelte"),
       "utf-8",
     )
     expect(source).toContain(
-      'import TextAnnotation from "./annotations/TextAnnotation.vue"',
+      'import TextAnnotation from "./annotations/TextAnnotation.svelte"',
     )
   })
 
   test("SvgAnnotationLayer renders text annotations", () => {
     const source = readFileSync(
-      resolve(__dirname, "../src/components/SvgAnnotationLayer.vue"),
+      resolve(__dirname, "../src/components/SvgAnnotationLayer.svelte"),
       "utf-8",
     )
-    expect(source).toContain("annotation.type === 'text'")
+    expect(source).toContain('annotation.type === "text"')
     expect(source).toContain("TextAnnotationType")
   })
 
   test("SvgAnnotationLayer emits start-text-editing", () => {
     const source = readFileSync(
-      resolve(__dirname, "../src/components/SvgAnnotationLayer.vue"),
+      resolve(__dirname, "../src/components/SvgAnnotationLayer.svelte"),
       "utf-8",
     )
     expect(source).toContain('"start-text-editing"')
@@ -409,15 +410,15 @@ describe("SvgAnnotationLayer text integration", () => {
 describe("CanvasViewport text editor integration", () => {
   test("CanvasViewport imports TextEditor", () => {
     const source = readFileSync(
-      resolve(__dirname, "../src/components/CanvasViewport.vue"),
+      resolve(__dirname, "../src/components/CanvasViewport.svelte"),
       "utf-8",
     )
-    expect(source).toContain('import TextEditor from "./TextEditor.vue"')
+    expect(source).toContain('import TextEditor from "./TextEditor.svelte"')
   })
 
   test("CanvasViewport imports useTextEditing", () => {
     const source = readFileSync(
-      resolve(__dirname, "../src/components/CanvasViewport.vue"),
+      resolve(__dirname, "../src/components/CanvasViewport.svelte"),
       "utf-8",
     )
     expect(source).toContain("useTextEditing")
@@ -425,7 +426,7 @@ describe("CanvasViewport text editor integration", () => {
 
   test("CanvasViewport renders TextEditor conditionally", () => {
     const source = readFileSync(
-      resolve(__dirname, "../src/components/CanvasViewport.vue"),
+      resolve(__dirname, "../src/components/CanvasViewport.svelte"),
       "utf-8",
     )
     expect(source).toContain("editingTextAnnotation")
@@ -434,7 +435,7 @@ describe("CanvasViewport text editor integration", () => {
 
   test("CanvasViewport handles text commit with SvgMutateCommand", () => {
     const source = readFileSync(
-      resolve(__dirname, "../src/components/CanvasViewport.vue"),
+      resolve(__dirname, "../src/components/CanvasViewport.svelte"),
       "utf-8",
     )
     expect(source).toContain("createSvgMutateCommand")
@@ -443,7 +444,7 @@ describe("CanvasViewport text editor integration", () => {
 
   test("CanvasViewport handles text deletion", () => {
     const source = readFileSync(
-      resolve(__dirname, "../src/components/CanvasViewport.vue"),
+      resolve(__dirname, "../src/components/CanvasViewport.svelte"),
       "utf-8",
     )
     expect(source).toContain("onTextDelete")

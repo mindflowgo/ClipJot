@@ -28,10 +28,14 @@
   let workCtx: CanvasRenderingContext2D | null = null;
 
   let canvasReady = $state(false);
-  let regionsValue = $state<RedactionRegion[]>(redactionState.regions.value);
+  const regionsStore = $derived(redactionState.regions);
+  let regionsValue = $state<RedactionRegion[]>([]);
 
   $effect(() => {
-    const unsub = redactionState.regions.subscribe((value: RedactionRegion[]) => {
+    const store = regionsStore;
+    regionsValue = store.value;
+
+    const unsub = store.subscribe((value: RedactionRegion[]) => {
       regionsValue = value;
     });
     return unsub;

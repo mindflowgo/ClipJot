@@ -367,18 +367,18 @@ describe("RedactionCanvas component", () => {
   test("component file exists", () => {
     expect(
       existsSync(
-        resolve(__dirname, "../src/components/RedactionCanvas.vue"),
+        resolve(__dirname, "../src/components/RedactionCanvas.svelte"),
       ),
     ).toBe(true)
   })
 
   const componentFile = readFileSync(
-    resolve(__dirname, "../src/components/RedactionCanvas.vue"),
+    resolve(__dirname, "../src/components/RedactionCanvas.svelte"),
     "utf-8",
   )
 
-  test("uses <script setup lang=\"ts\">", () => {
-    expect(componentFile).toContain('<script setup lang="ts">')
+  test("uses a TypeScript script block", () => {
+    expect(componentFile).toContain('<script lang="ts">')
   })
 
   test("imports renderRedactionRegion", () => {
@@ -413,7 +413,7 @@ describe("RedactionCanvas component", () => {
 
 describe("CanvasViewport integration", () => {
   const viewportFile = readFileSync(
-    resolve(__dirname, "../src/components/CanvasViewport.vue"),
+    resolve(__dirname, "../src/components/CanvasViewport.svelte"),
     "utf-8",
   )
 

@@ -1,3 +1,4 @@
+import { isTauri } from "@tauri-apps/api/core"
 import { readImage, writeImage } from "@tauri-apps/plugin-clipboard-manager"
 import { Image } from "@tauri-apps/api/image"
 
@@ -12,6 +13,10 @@ export interface ClipboardImage {
  * Returns a blob URL for display plus dimensions, or null if no image.
  */
 export async function readClipboardImage(): Promise<ClipboardImage | null> {
+  if (!isTauri()) {
+    return null
+  }
+
   try {
     const image = await readImage()
     const rgba = await image.rgba()
@@ -50,6 +55,10 @@ export async function writeClipboardImage(
   width: number,
   height: number,
 ): Promise<void> {
+  if (!isTauri()) {
+    return
+  }
+
   const image = await Image.new(rgba, width, height)
   await writeImage(image)
 }

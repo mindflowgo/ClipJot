@@ -62,17 +62,17 @@ function makeEllipse(
 // ── Annotation Components ──
 
 describe("RectAnnotation component", () => {
-  test("RectAnnotation.vue exists", () => {
+  test("RectAnnotation.svelte exists", () => {
     expect(
       existsSync(
-        resolve(__dirname, "../src/components/annotations/RectAnnotation.vue"),
+        resolve(__dirname, "../src/components/annotations/RectAnnotation.svelte"),
       ),
     ).toBe(true)
   })
 
   test("renders SVG <rect> element", () => {
     const source = readFileSync(
-      resolve(__dirname, "../src/components/annotations/RectAnnotation.vue"),
+      resolve(__dirname, "../src/components/annotations/RectAnnotation.svelte"),
       "utf-8",
     )
     expect(source).toContain("<rect")
@@ -82,7 +82,7 @@ describe("RectAnnotation component", () => {
 
   test("has 16px invisible hit area for selection", () => {
     const source = readFileSync(
-      resolve(__dirname, "../src/components/annotations/RectAnnotation.vue"),
+      resolve(__dirname, "../src/components/annotations/RectAnnotation.svelte"),
       "utf-8",
     )
     expect(source).toContain("HIT_AREA_WIDTH")
@@ -92,16 +92,18 @@ describe("RectAnnotation component", () => {
 
   test("emits select event", () => {
     const source = readFileSync(
-      resolve(__dirname, "../src/components/annotations/RectAnnotation.vue"),
+      resolve(__dirname, "../src/components/annotations/RectAnnotation.svelte"),
       "utf-8",
     )
-    expect(source).toContain("select")
-    expect(source).toContain("emit")
+    expect(source).toContain(
+      "onSelect?: (id: string, additive: boolean) => void",
+    )
+    expect(source).toContain("onSelect?.(annotation.id")
   })
 
   test("supports fill with color and opacity", () => {
     const source = readFileSync(
-      resolve(__dirname, "../src/components/annotations/RectAnnotation.vue"),
+      resolve(__dirname, "../src/components/annotations/RectAnnotation.svelte"),
       "utf-8",
     )
     expect(source).toContain("annotation.fill")
@@ -111,7 +113,7 @@ describe("RectAnnotation component", () => {
 
   test("does not use CSS variables for colors", () => {
     const source = readFileSync(
-      resolve(__dirname, "../src/components/annotations/RectAnnotation.vue"),
+      resolve(__dirname, "../src/components/annotations/RectAnnotation.svelte"),
       "utf-8",
     )
     // Stroke and fill colors come from annotation data (resolved hex), not CSS vars
@@ -121,12 +123,12 @@ describe("RectAnnotation component", () => {
 })
 
 describe("EllipseAnnotation component", () => {
-  test("EllipseAnnotation.vue exists", () => {
+  test("EllipseAnnotation.svelte exists", () => {
     expect(
       existsSync(
         resolve(
           __dirname,
-          "../src/components/annotations/EllipseAnnotation.vue",
+          "../src/components/annotations/EllipseAnnotation.svelte",
         ),
       ),
     ).toBe(true)
@@ -136,7 +138,7 @@ describe("EllipseAnnotation component", () => {
     const source = readFileSync(
       resolve(
         __dirname,
-        "../src/components/annotations/EllipseAnnotation.vue",
+        "../src/components/annotations/EllipseAnnotation.svelte",
       ),
       "utf-8",
     )
@@ -149,7 +151,7 @@ describe("EllipseAnnotation component", () => {
     const source = readFileSync(
       resolve(
         __dirname,
-        "../src/components/annotations/EllipseAnnotation.vue",
+        "../src/components/annotations/EllipseAnnotation.svelte",
       ),
       "utf-8",
     )
@@ -162,19 +164,21 @@ describe("EllipseAnnotation component", () => {
     const source = readFileSync(
       resolve(
         __dirname,
-        "../src/components/annotations/EllipseAnnotation.vue",
+        "../src/components/annotations/EllipseAnnotation.svelte",
       ),
       "utf-8",
     )
-    expect(source).toContain("select")
-    expect(source).toContain("emit")
+    expect(source).toContain(
+      "onSelect?: (id: string, additive: boolean) => void",
+    )
+    expect(source).toContain("onSelect?.(annotation.id")
   })
 
   test("computes cx/cy/rx/ry from bounding box", () => {
     const source = readFileSync(
       resolve(
         __dirname,
-        "../src/components/annotations/EllipseAnnotation.vue",
+        "../src/components/annotations/EllipseAnnotation.svelte",
       ),
       "utf-8",
     )
@@ -188,7 +192,7 @@ describe("EllipseAnnotation component", () => {
     const source = readFileSync(
       resolve(
         __dirname,
-        "../src/components/annotations/EllipseAnnotation.vue",
+        "../src/components/annotations/EllipseAnnotation.svelte",
       ),
       "utf-8",
     )
@@ -391,30 +395,30 @@ describe("Shape creation with SvgCreateCommand", () => {
 
 describe("SvgAnnotationLayer renders shapes", () => {
   const source = readFileSync(
-    resolve(__dirname, "../src/components/SvgAnnotationLayer.vue"),
+    resolve(__dirname, "../src/components/SvgAnnotationLayer.svelte"),
     "utf-8",
   )
 
   test("imports RectAnnotation component", () => {
     expect(source).toContain("RectAnnotation")
-    expect(source).toContain("annotations/RectAnnotation.vue")
+    expect(source).toContain("annotations/RectAnnotation.svelte")
   })
 
   test("imports EllipseAnnotation component", () => {
     expect(source).toContain("EllipseAnnotation")
-    expect(source).toContain("annotations/EllipseAnnotation.vue")
+    expect(source).toContain("annotations/EllipseAnnotation.svelte")
   })
 
   test("renders rect annotations conditionally", () => {
-    expect(source).toContain("annotation.type === 'rect'")
+    expect(source).toContain('annotation.type === "rect"')
   })
 
   test("renders ellipse annotations conditionally", () => {
-    expect(source).toContain("annotation.type === 'ellipse'")
+    expect(source).toContain('annotation.type === "ellipse"')
   })
 
   test("passes select event handler", () => {
-    expect(source).toContain("@select")
+    expect(source).toContain("onSelect={onAnnotationSelect}")
   })
 })
 

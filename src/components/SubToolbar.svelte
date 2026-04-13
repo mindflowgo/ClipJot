@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Check, X } from "lucide-svelte";
+  import { Check, X } from "@lucide/svelte";
   import { useToolStore } from "../composables/useToolStore";
   import { useSelection } from "../composables/useSelection";
   import { useTabStore } from "../composables/useTabStore";
@@ -63,21 +63,30 @@
   const { activeTab } = useTabStore();
   const { count } = useCopyStats();
 
-  let annotationStore = $state<ReturnType<typeof useAnnotationStore> | null>(null);
+  const annotationStore = $derived(
+    $activeTab ? useAnnotationStore($activeTab.annotationState) : null,
+  );
   let annotationsValue = $state<Annotation[]>([]);
 
   $effect(() => {
-    const tab = $activeTab;
-    annotationStore = tab ? useAnnotationStore(tab.annotationState) : null;
-    annotationsValue = annotationStore?.annotations.value ?? [];
+    const store = annotationStore;
+    annotationsValue = store?.annotations.value ?? [];
 
-    if (!annotationStore) {
+    if (!store) {
       return;
     }
 
-    return annotationStore.annotations.subscribe((value) => {
+    return store.annotations.subscribe((value) => {
       annotationsValue = value;
     });
+  });
+
+  const annotationsById = $derived.by(() => {
+    const map = new Map<string, Annotation>();
+    for (const annotation of annotationsValue) {
+      map.set(annotation.id, annotation);
+    }
+    return map;
   });
 
   const selectedAnnotation = $derived.by<Annotation | null>(() => {
@@ -85,8 +94,12 @@
       return null;
     }
 
-    const [id] = [...$selectedIds];
-    return annotationsValue.find((annotation) => annotation.id === id) ?? null;
+    const selectedId = $selectedIds.values().next().value as string | undefined;
+    if (!selectedId) {
+      return null;
+    }
+
+    return annotationsById.get(selectedId) ?? null;
   });
 
   const selType = $derived(selectedAnnotation?.type ?? null);

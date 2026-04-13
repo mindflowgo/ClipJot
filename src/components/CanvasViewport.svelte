@@ -74,21 +74,30 @@
     freehandCanvasRef?.getCanvas?.() ?? null,
   );
 
-  let annotationStore = $state<ReturnType<typeof useAnnotationStore> | null>(null);
+  const annotationStore = $derived(
+    $activeTab ? useAnnotationStore($activeTab.annotationState) : null,
+  );
   let annotationsValue = $state<Annotation[]>([]);
 
   $effect(() => {
-    const tab = $activeTab;
-    annotationStore = tab ? useAnnotationStore(tab.annotationState) : null;
-    annotationsValue = annotationStore?.annotations.value ?? [];
+    const store = annotationStore;
+    annotationsValue = store?.annotations.value ?? [];
 
-    if (!annotationStore) {
+    if (!store) {
       return;
     }
 
-    return annotationStore.annotations.subscribe((value) => {
+    return store.annotations.subscribe((value) => {
       annotationsValue = value;
     });
+  });
+
+  const annotationsById = $derived.by(() => {
+    const map = new Map<string, Annotation>();
+    for (const annotation of annotationsValue) {
+      map.set(annotation.id, annotation);
+    }
+    return map;
   });
 
   const editingTextAnnotation = $derived.by(() => {
@@ -96,9 +105,7 @@
       return null;
     }
 
-    const annotation = annotationsValue.find(
-      (candidate) => candidate.id === $editingAnnotationId,
-    );
+    const annotation = annotationsById.get($editingAnnotationId);
 
     return annotation?.type === "text" ? (annotation as TextAnnotation) : null;
   });

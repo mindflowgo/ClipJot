@@ -119,24 +119,26 @@ describe("useSettings composable", () => {
 })
 
 describe("SettingsDialog component", () => {
-  const dialogPath = resolve(componentsDir, "SettingsDialog.vue")
+  const dialogPath = resolve(componentsDir, "SettingsDialog.svelte")
 
-  test("SettingsDialog.vue exists", () => {
+  test("SettingsDialog.svelte exists", () => {
     expect(existsSync(dialogPath)).toBe(true)
   })
 
   const dialog = readFileSync(dialogPath, "utf-8")
 
-  test("uses script setup with TypeScript", () => {
-    expect(dialog).toContain('<script setup lang="ts">')
+  test("uses TypeScript script block", () => {
+    expect(dialog).toContain('<script lang="ts">')
   })
 
   test("imports useSettings composable", () => {
     expect(dialog).toContain("useSettings")
   })
 
-  test("teleports to body", () => {
-    expect(dialog).toContain('<Teleport to="body">')
+  test("uses a portal action to render into body", () => {
+    expect(dialog).toContain("use:portal")
+    expect(dialog).toContain("document.body")
+    expect(dialog).toContain("appendChild")
   })
 
   test("has close button", () => {
@@ -149,7 +151,7 @@ describe("SettingsDialog component", () => {
   })
 
   test("closes on backdrop click", () => {
-    expect(dialog).toContain("@click.self")
+    expect(dialog).toContain('on:click|self={() => dispatch("close")}')
   })
 
   // --- Display section ---

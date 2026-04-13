@@ -9,10 +9,10 @@ function readComponent(name: string): string {
 }
 
 describe("SubToolbar", () => {
-  const subToolbar = readComponent("SubToolbar.vue")
+  const subToolbar = readComponent("SubToolbar.svelte")
 
-  test("SubToolbar.vue exists", () => {
-    expect(existsSync(resolve(componentsDir, "SubToolbar.vue"))).toBe(true)
+  test("SubToolbar.svelte exists", () => {
+    expect(existsSync(resolve(componentsDir, "SubToolbar.svelte"))).toBe(true)
   })
 
   test("imports useToolStore", () => {
@@ -81,14 +81,16 @@ describe("SubToolbar", () => {
 })
 
 describe("SubToolbar — per-tool parameter visibility", () => {
-  const subToolbar = readComponent("SubToolbar.vue")
+  const subToolbar = readComponent("SubToolbar.svelte")
 
   test("pen/pencil shows color and width (no opacity)", () => {
     // The showColor computed includes pen, pencil
     expect(subToolbar).toContain('tool === "pen"')
     expect(subToolbar).toContain('tool === "pencil"')
     // showOpacity only for marker
-    expect(subToolbar).toContain('activeTool.value === "marker"')
+    expect(subToolbar).toContain(
+      'const showOpacity = $derived($activeTool === "marker")',
+    )
   })
 
   test("marker shows color, width, and opacity", () => {
@@ -122,13 +124,20 @@ describe("SubToolbar — per-tool parameter visibility", () => {
   })
 
   test("rect/ellipse shows color, width, fill toggle", () => {
-    expect(subToolbar).toContain('"rect"')
-    expect(subToolbar).toContain('"ellipse"')
-    expect(subToolbar).toContain("isShapeTool(activeTool.value)")
+    expect(subToolbar).toContain('tool === "rect"')
+    expect(subToolbar).toContain('tool === "ellipse"')
+    expect(subToolbar).toContain(
+      "const showFill = $derived(selIsShape || isShapeTool($activeTool))",
+    )
   })
 
   test("callout shows fill color and size", () => {
-    expect(subToolbar).toContain('activeTool.value === "callout"')
+    expect(subToolbar).toContain(
+      'const showCalloutColor = $derived(selIsCallout || $activeTool === "callout")',
+    )
+    expect(subToolbar).toContain(
+      'const showCalloutSize = $derived(selIsCallout || $activeTool === "callout")',
+    )
     expect(subToolbar).toContain("CalloutSizeSelector")
   })
 
@@ -138,13 +147,15 @@ describe("SubToolbar — per-tool parameter visibility", () => {
   })
 
   test("redact shows style picker", () => {
-    expect(subToolbar).toContain('activeTool.value === "redact"')
+    expect(subToolbar).toContain(
+      'const showRedactStyle = $derived($activeTool === "redact")',
+    )
     expect(subToolbar).toContain("RedactStylePicker")
   })
 })
 
 describe("SubToolbar — per-tool settings independence", () => {
-  const subToolbar = readComponent("SubToolbar.vue")
+  const subToolbar = readComponent("SubToolbar.svelte")
 
   test("routes color changes through tool-specific updaters", () => {
     expect(subToolbar).toContain("updateToolSettings(tool, { color })")
@@ -167,10 +178,10 @@ describe("SubToolbar — per-tool settings independence", () => {
 })
 
 describe("ColorPicker", () => {
-  const colorPicker = readComponent("ColorPicker.vue")
+  const colorPicker = readComponent("ColorPicker.svelte")
 
-  test("ColorPicker.vue exists", () => {
-    expect(existsSync(resolve(componentsDir, "ColorPicker.vue"))).toBe(true)
+  test("ColorPicker.svelte exists", () => {
+    expect(existsSync(resolve(componentsDir, "ColorPicker.svelte"))).toBe(true)
   })
 
   test("defines 10 Flexoki annotation swatches", () => {
@@ -229,9 +240,11 @@ describe("ColorPicker", () => {
     expect(colorPicker).toContain("color-picker__recent")
   })
 
-  test("uses v-model pattern (modelValue + update:modelValue)", () => {
+  test("uses modelValue prop with update callback", () => {
     expect(colorPicker).toContain("modelValue: string")
-    expect(colorPicker).toContain('"update:modelValue": [color: string]')
+    expect(colorPicker).toContain(
+      "onUpdateModelValue?: (color: string) => void",
+    )
   })
 
   test("has ARIA radiogroup for swatches", () => {
@@ -250,11 +263,11 @@ describe("ColorPicker", () => {
 })
 
 describe("StrokeWidthSelector", () => {
-  const component = readComponent("StrokeWidthSelector.vue")
+  const component = readComponent("StrokeWidthSelector.svelte")
 
-  test("StrokeWidthSelector.vue exists", () => {
+  test("StrokeWidthSelector.svelte exists", () => {
     expect(
-      existsSync(resolve(componentsDir, "StrokeWidthSelector.vue")),
+      existsSync(resolve(componentsDir, "StrokeWidthSelector.svelte")),
     ).toBe(true)
   })
 
@@ -283,10 +296,10 @@ describe("StrokeWidthSelector", () => {
 })
 
 describe("OpacitySlider", () => {
-  const component = readComponent("OpacitySlider.vue")
+  const component = readComponent("OpacitySlider.svelte")
 
-  test("OpacitySlider.vue exists", () => {
-    expect(existsSync(resolve(componentsDir, "OpacitySlider.vue"))).toBe(true)
+  test("OpacitySlider.svelte exists", () => {
+    expect(existsSync(resolve(componentsDir, "OpacitySlider.svelte"))).toBe(true)
   })
 
   test("uses range input 0-100", () => {
@@ -302,7 +315,7 @@ describe("OpacitySlider", () => {
 
   test("has preview swatch with opacity applied", () => {
     expect(component).toContain("opacity-slider__preview")
-    expect(component).toContain("opacity: modelValue")
+    expect(component).toContain('style={`opacity: ${modelValue};`}')
   })
 
   test("uses semantic tokens only", () => {
@@ -314,20 +327,22 @@ describe("OpacitySlider", () => {
 })
 
 describe("FillToggle", () => {
-  const component = readComponent("FillToggle.vue")
+  const component = readComponent("FillToggle.svelte")
 
-  test("FillToggle.vue exists", () => {
-    expect(existsSync(resolve(componentsDir, "FillToggle.vue"))).toBe(true)
+  test("FillToggle.svelte exists", () => {
+    expect(existsSync(resolve(componentsDir, "FillToggle.svelte"))).toBe(true)
   })
 
   test("uses checkbox input", () => {
     expect(component).toContain('type="checkbox"')
-    expect(component).toContain(":checked")
+    expect(component).toContain("checked={modelValue}")
   })
 
-  test("uses v-model pattern", () => {
+  test("uses modelValue prop with update callback", () => {
     expect(component).toContain("modelValue: boolean")
-    expect(component).toContain('"update:modelValue": [enabled: boolean]')
+    expect(component).toContain(
+      "onUpdateModelValue?: (value: boolean) => void",
+    )
   })
 
   test("has Fill label", () => {
@@ -344,11 +359,11 @@ describe("FillToggle", () => {
 })
 
 describe("RedactStylePicker", () => {
-  const component = readComponent("RedactStylePicker.vue")
+  const component = readComponent("RedactStylePicker.svelte")
 
-  test("RedactStylePicker.vue exists", () => {
+  test("RedactStylePicker.svelte exists", () => {
     expect(
-      existsSync(resolve(componentsDir, "RedactStylePicker.vue")),
+      existsSync(resolve(componentsDir, "RedactStylePicker.svelte")),
     ).toBe(true)
   })
 
@@ -376,11 +391,11 @@ describe("RedactStylePicker", () => {
 })
 
 describe("FontSizeSelector", () => {
-  const component = readComponent("FontSizeSelector.vue")
+  const component = readComponent("FontSizeSelector.svelte")
 
-  test("FontSizeSelector.vue exists", () => {
+  test("FontSizeSelector.svelte exists", () => {
     expect(
-      existsSync(resolve(componentsDir, "FontSizeSelector.vue")),
+      existsSync(resolve(componentsDir, "FontSizeSelector.svelte")),
     ).toBe(true)
   })
 
@@ -399,11 +414,11 @@ describe("FontSizeSelector", () => {
 })
 
 describe("CalloutSizeSelector", () => {
-  const component = readComponent("CalloutSizeSelector.vue")
+  const component = readComponent("CalloutSizeSelector.svelte")
 
-  test("CalloutSizeSelector.vue exists", () => {
+  test("CalloutSizeSelector.svelte exists", () => {
     expect(
-      existsSync(resolve(componentsDir, "CalloutSizeSelector.vue")),
+      existsSync(resolve(componentsDir, "CalloutSizeSelector.svelte")),
     ).toBe(true)
   })
 
