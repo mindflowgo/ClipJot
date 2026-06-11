@@ -17,7 +17,7 @@ A lightweight desktop app for editing images directly from the clipboard. Paste 
 ## Tech Stack
 
 - **Runtime/Tooling:** Bun
-- **Frontend:** Vue 3, TypeScript, Vite
+- **Frontend:** SvelteKit 5, TypeScript, Vite
 - **Desktop:** Tauri v2
 - **Styling:** Flexoki color scheme
 
